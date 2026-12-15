@@ -285,13 +285,8 @@ const doodle = DOODLES[index % DOODLES.length]!;
       left: 0;
     }
 
+    /* No room for doodles beside a stacked plate; the cover and page heads keep theirs. */
     .plate :global(.plate__doodle) {
-      top: auto;
-      bottom: 0;
-      width: 56px !important;
-    }
-
-    .plate:nth-child(odd) :global(.plate__doodle) {
       display: none;
     }
   }

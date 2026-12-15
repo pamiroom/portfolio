@@ -100,4 +100,12 @@ const { event } = Astro.props;
     font-size: var(--text-body);
     overflow-wrap: anywhere;
   }
+
+  /* Taller hit area for the address / link without changing the line. */
+  dd a {
+    display: inline-block;
+    padding-block: 6px;
+    margin-block: -6px;
+    background-position: 0 calc(100% - 6px);
+  }
 </style>

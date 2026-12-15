@@ -183,10 +183,11 @@ const neighbours = [
     color: var(--ink-soft);
   }
 
+  /* In the empty upper part of the page: titles sit at the bottom and can run long. */
   .work-head :global(.work-head__doodle) {
     position: absolute;
-    right: 12%;
-    bottom: 22%;
+    top: 24%;
+    left: 34%;
     color: var(--ink);
     opacity: 0.8;
     rotate: 12deg;
@@ -195,6 +196,7 @@ const neighbours = [
   /* ── Right page: the work as a plate, with room around it ── */
   .work-page {
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
     justify-items: center;
     gap: var(--space-2xl);
     padding: var(--space-2xl) var(--page-pad-x) 0;
@@ -202,6 +204,7 @@ const neighbours = [
 
   .work-page__plate {
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
     justify-items: center;
     gap: var(--space-md);
     width: 100%;
@@ -337,7 +340,7 @@ const neighbours = [
 
     .work-head :global(.work-head__doodle) {
       top: 18px;
-      bottom: auto;
+      left: auto;
       right: var(--space-md);
       width: 56px !important;
     }
