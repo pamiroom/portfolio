@@ -18,6 +18,13 @@
   --yellow: #e5ec58; /* tape, sticky notes, highlights */
   --on-green: #faf8f1;
 
+  /* Supporting paper tones (used sparingly by the paper objects) */
+  --paper-warm: #f7f2e2; /* middle sheet of a zine stack */
+  --sheet-backing: #ecebdf; /* sticker backing sheet */
+  --staple-light: #d8d6ce;
+  --staple-dark: #8c8a82;
+  --pin-past: #b9b5a8;
+
   /* Ruled lines and graph paper are drawn in a faint cobalt, like school paper. */
   --line-faint: rgb(37 37 217 / 0.13);
   --line-graph: rgb(37 37 217 / 0.09);

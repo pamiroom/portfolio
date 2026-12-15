@@ -2,13 +2,17 @@
 /**
  * An open journal: a left page (or the cloth cover on the home page) that
  * stays in view, a stitched spine, and a right page that scrolls with the
- * window. No inner scroll areas, no scroll-jacking: the window scrolls.
+ * window. No scroll-jacking: the window scrolls. The left page only scrolls on
+ * its own when its content is taller than the window (short laptop screens).
  *
  * Under 64em the spread closes into a single column (tablet / phone): the left
  * page comes first, the spine turns into a stitched seam, and the chapter tabs
  * become a slim sticky bar.
  *
- * Slots: "left" (header content), default (main content).
+ * The whole spread is <main>: the left page carries the page title (h1) and,
+ * on event pages, the facts, so it belongs to the main content.
+ *
+ * Slots: "left" (left page content), default (right page content).
  */
 import EditorialNavigation from './EditorialNavigation.astro';
 import Colophon from './Colophon.astro';
@@ -18,7 +22,7 @@ type Props = {
   room: RoomId;
   /** "cover": green book cloth (home). "page": the facing paper page (everything else). */
   left?: 'cover' | 'page';
-  /** Label of the left header for assistive tech. */
+  /** Label of the left page for assistive tech. */
   leftLabel?: string;
 };
 
@@ -30,22 +34,26 @@ const { room, left = 'page', leftLabel } = Astro.props;
     <EditorialNavigation layout="bar" current={room} />
   </div>
 
-  <header class="spread__left" aria-label={leftLabel}>
-    <div class="spread__sticky">
-      <div class="spread__tabs">
-        <EditorialNavigation layout="tabs" current={room} />
+  <main id="main" class="spread__main" tabindex="-1">
+    <header class="spread__left" aria-label={leftLabel}>
+      <div class="spread__sticky">
+        <div class="spread__tabs">
+          <EditorialNavigation layout="tabs" current={room} />
+        </div>
+        <div class="spread__scroll">
+          <slot name="left" />
+        </div>
       </div>
-      <slot name="left" />
+    </header>
+
+    <div class="spread__spine" aria-hidden="true">
+      <span class="spread__thread"></span>
     </div>
-  </header>
 
-  <div class="spread__spine" aria-hidden="true">
-    <span class="spread__thread"></span>
-  </div>
-
-  <main id="main" class="spread__right" tabindex="-1">
-    <slot />
-    <Colophon room={room} />
+    <div class="spread__right">
+      <slot />
+      <Colophon room={room} />
+    </div>
   </main>
 </div>
 
@@ -53,6 +61,10 @@ const { room, left = 'page', leftLabel } = Astro.props;
   /* ── Single column (phone / tablet) ─────────────────────── */
   .spread {
     position: relative;
+  }
+
+  .spread__main {
+    outline: none;
   }
 
   .spread__bar {
@@ -108,12 +120,11 @@ const { room, left = 'page', leftLabel } = Astro.props;
     position: relative;
     min-width: 0;
     background: var(--paper) var(--tex-grain);
-    outline: none;
   }
 
   /* ── Open spread (desktop) ──────────────────────────────── */
   @media (min-width: 64em) {
-    .spread {
+    .spread__main {
       display: grid;
       grid-template-columns: var(--spread-left) var(--spine) minmax(0, 1fr);
       min-height: 100vh;
@@ -137,6 +148,25 @@ const { room, left = 'page', leftLabel } = Astro.props;
       top: 0;
       height: 100vh;
       height: 100dvh;
+    }
+
+    /* Normally exactly the window's height. Only when the content is taller
+       (a long event on a short laptop screen) does it scroll on its own, so
+       nothing is ever out of reach. The tabs stay outside, so they never clip. */
+    .spread__scroll {
+      height: 100%;
+      overflow-y: auto;
+      overscroll-behavior: contain;
+      scrollbar-width: thin;
+      scrollbar-color: rgb(37 36 32 / 0.25) transparent;
+    }
+
+    .spread[data-left='cover'] .spread__scroll {
+      scrollbar-color: rgb(250 248 241 / 0.35) transparent;
+    }
+
+    .spread__scroll > :global(*) {
+      min-height: 100%;
     }
 
     /* The spine: a strip of cloth (cover) or a fold (pages), sewn down the middle. */
@@ -174,15 +204,6 @@ const { room, left = 'page', leftLabel } = Astro.props;
       width: 56px;
       background: linear-gradient(90deg, rgb(37 36 32 / 0.09), rgb(37 36 32 / 0));
       pointer-events: none;
-    }
-  }
-
-  /* Short desktop windows: let the left page scroll with the rest instead of clipping it. */
-  @media (min-width: 64em) and (max-height: 40em) {
-    .spread__sticky {
-      position: relative;
-      height: auto;
-      min-height: 100vh;
     }
   }
 </style>

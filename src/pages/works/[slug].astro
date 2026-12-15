@@ -7,6 +7,7 @@ import WorkArt from '../../components/works/WorkArt.astro';
 import Doodle from '../../components/journal/Doodle.astro';
 import { getWorks, hasDetailPage, plateLayout, workMeta } from '../../lib/works';
 import { shareImageUrl, sizedImage } from '../../lib/image';
+import { keepLastWord } from '../../lib/format';
 
 export const getStaticPaths = (async () => {
   const works = (await getWorks()).filter(hasDetailPage);
@@ -28,6 +29,8 @@ const shareImage = await shareImageUrl(work.image, Astro.site);
 /** Treatments that already show every frame side by side need no separate second plate. */
 const showsAllFrames = layout === 'identity' || layout === 'sticker';
 const secondFrame = !showsAllFrames ? work.altImage : undefined;
+/** One of Pami's doodles per kind of work, so the pages don't look stamped out. */
+const DOODLE = { poster: 'sparkle', identity: 'star', zine: 'small-flower', print: 'flower', sticker: 'star', photo: 'sparkle' } as const;
 const neighbours = [
   { work: prev, label: 'Previous', arrow: '←' },
   { work: next, label: 'Next', arrow: '→' },
@@ -48,7 +51,7 @@ const neighbours = [
       </a>
 
       <div class="work-head__body">
-        <h1 class="work-head__title">{work.title}</h1>
+        <h1 class="work-head__title">{keepLastWord(work.title)}</h1>
         {work.description && <p class="work-head__text">{work.description}</p>}
       </div>
 
@@ -67,7 +70,7 @@ const neighbours = [
         }
       </dl>
 
-      <Doodle mark="small-flower" size="clamp(64px, 6vw, 96px)" class="work-head__doodle" />
+      <Doodle mark={DOODLE[layout]} size="clamp(56px, 5.5vw, 92px)" class="work-head__doodle" />
     </div>
 
     <div class="work-page">
@@ -119,9 +122,9 @@ const neighbours = [
     display: grid;
     grid-template-rows: auto 1fr auto;
     gap: var(--space-lg);
-    height: 100%;
+    min-height: 100%;
     padding: var(--space-lg) calc(var(--space-md) + var(--safe-right)) var(--space-lg) calc(var(--space-md) + var(--safe-left));
-    overflow: clip;
+    overflow-x: clip;
   }
 
   .work-head__back {
@@ -147,7 +150,7 @@ const neighbours = [
 
   .work-head__title {
     font-family: var(--font-serif);
-    font-size: var(--text-display);
+    font-size: min(var(--text-display), 11vh);
     font-weight: 300;
     line-height: 0.92;
     letter-spacing: -0.03em;
@@ -347,6 +350,25 @@ const neighbours = [
 
     .work-page {
       padding-top: var(--space-xl);
+    }
+
+    /* Phones: a compact caption so the work itself shows in the first screen. */
+    .work-head__title {
+      font-size: clamp(2.25rem, 1.6rem + 3vw, 3.5rem);
+    }
+
+    .work-head__text {
+      font-size: var(--text-read);
+    }
+
+    .work-head__facts {
+      display: flex;
+      gap: var(--space-lg);
+    }
+
+    .work-head__facts > div {
+      grid-template-columns: auto auto;
+      gap: var(--space-xs);
     }
   }
 

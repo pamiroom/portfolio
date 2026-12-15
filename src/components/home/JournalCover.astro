@@ -40,7 +40,7 @@ const instagram = profile.links.find((link) => link.label === 'Instagram');
     {
       pSticker && (
         <a class="cover__sticker cover__sticker--p enter" href={`/works/${pSticker.slug}/`} style="--enter-delay:320ms">
-          <Image {...sizedImage(pSticker.image, 180)} densities={[1, 2]} alt="" loading="eager" fetchpriority="high" />
+          <Image {...sizedImage(pSticker.image, 180)} densities={[1, 2]} alt="" loading="eager" />
           <span class="visually-hidden">{pSticker.title}</span>
         </a>
       )
@@ -76,7 +76,7 @@ const instagram = profile.links.find((link) => link.label === 'Instagram');
         </a>
       )
     }
-    <a class="cover__open" href="#works">
+    <a class="cover__open" href="#selected">
       Open the journal <span class="glyph" aria-hidden="true">↓</span>
     </a>
   </div>
@@ -313,6 +313,13 @@ const instagram = profile.links.find((link) => link.label === 'Instagram');
     color: var(--yellow);
   }
 
+  /* With the spread open the pages are already in view. */
+  @media (min-width: 64em) {
+    .cover__open {
+      display: none !important;
+    }
+  }
+
   @media (hover: hover) {
     .cover__foot a:hover {
       color: var(--yellow);
@@ -354,6 +361,11 @@ const instagram = profile.links.find((link) => link.label === 'Instagram');
       width: 116px;
     }
 
+    .cover :global(.cover__doodle--px1) {
+      top: 4%;
+      left: 6%;
+    }
+
     .cover :global(.cover__doodle--big) {
       right: -40px;
       bottom: 70px;
@@ -363,8 +375,7 @@ const instagram = profile.links.find((link) => link.label === 'Instagram');
   /* ── Desktop: the cover fills the sticky left side ── */
   @media (min-width: 64em) {
     .cover {
-      height: 100%;
-      min-height: 0;
+      min-height: 100%;
       grid-template-rows: auto auto minmax(0, 1fr) auto auto;
       gap: clamp(12px, 2.4vh, 28px);
       padding: clamp(28px, 5vh, 56px) clamp(28px, 3.4vw, 60px) clamp(16px, 3vh, 32px);
@@ -396,8 +407,14 @@ const instagram = profile.links.find((link) => link.label === 'Instagram');
 
   /* Phones: smaller stickers, cover a little shorter so the first plate peeks in. */
   @media (max-width: 35.99em) {
+    .cover {
+      min-height: 0;
+      gap: var(--space-sm);
+      padding-top: var(--space-md);
+    }
+
     .cover__stickers {
-      min-height: 170px;
+      min-height: 150px;
     }
 
     .cover__sticker--p {

@@ -18,7 +18,14 @@ html {
   overflow-x: clip;
   background: var(--desk);
   color-scheme: only light;
-  scroll-padding-top: var(--space-md);
+  /* Keep focused / jumped-to elements clear of the sticky chapter bar. */
+  scroll-padding-top: calc(var(--mobile-bar) + var(--safe-top) + 12px);
+}
+
+@media (min-width: 64em) {
+  html {
+    scroll-padding-top: var(--space-md);
+  }
 }
 
 @media (prefers-reduced-motion: no-preference) {

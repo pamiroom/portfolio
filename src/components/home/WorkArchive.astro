@@ -11,6 +11,7 @@ import { Image } from 'astro:assets';
 import type { Work } from '../../types/work';
 import { categoriesOf, categoryId, workHref, workMeta } from '../../lib/works';
 import { sizedImage } from '../../lib/image';
+import { keepLastWord } from '../../lib/format';
 
 type Props = {
   works: Work[];
@@ -25,14 +26,17 @@ const categories = categoriesOf(works);
  */
 const RHYTHM = [
   { span: 5, drop: 0, turn: -1.2 },
-  { span: 4, drop: 64, turn: 1.4 },
-  { span: 3, drop: 18, turn: -0.6 },
-  { span: 3, drop: 40, turn: 0.8 },
-  { span: 5, drop: 0, turn: -1.6 },
-  { span: 4, drop: 88, turn: 1 },
-  { span: 4, drop: 12, turn: 1.2 },
-  { span: 3, drop: 72, turn: -1.4 },
-  { span: 5, drop: 24, turn: 0.5 },
+  { span: 4, drop: 48, turn: 1.4 },
+  { span: 3, drop: 12, turn: -0.6 },
+  { span: 3, drop: 28, turn: 0.8 },
+  { span: 6, drop: 0, turn: -1.6 },
+  { span: 3, drop: 56, turn: 1 },
+  { span: 4, drop: 8, turn: 1.2 },
+  { span: 3, drop: 40, turn: -1.4 },
+  { span: 5, drop: 16, turn: 0.5 },
+  { span: 3, drop: 32, turn: -0.4 },
+  { span: 4, drop: 0, turn: 1.6 },
+  { span: 5, drop: 44, turn: -1 },
 ];
 
 // One rule per category: when its radio is checked, hide every other category.
@@ -47,7 +51,7 @@ const filterCss = categories
   <header class="archive__head">
     <h2 class="archive__title" id="archive-heading">All works</h2>
     <p class="cap archive__total">
-      {works.length} works
+      {works.length} works in all
     </p>
   </header>
 
@@ -94,7 +98,7 @@ const filterCss = categories
                 />
               </span>
               <span class="card__caption">
-                <span class="card__title">{work.title}</span>
+                <span class="card__title">{keepLastWord(work.title)}</span>
                 <span class="cap card__meta">
                   {workMeta(work)}
                   {external && (
@@ -237,7 +241,7 @@ const filterCss = categories
     display: grid;
     grid-template-columns: repeat(12, minmax(0, 1fr));
     grid-auto-flow: row dense;
-    gap: var(--space-xl) clamp(14px, 2vw, 32px);
+    gap: var(--space-lg) clamp(14px, 2vw, 32px);
     align-items: start;
   }
 
@@ -246,10 +250,20 @@ const filterCss = categories
     margin-top: var(--drop);
   }
 
+  /* Never wider than the 360px originals (plus the mount), so prints stay sharp. */
   .card {
     display: grid;
     gap: var(--space-sm);
+    max-width: 374px;
     outline: none;
+  }
+
+  .archive__item:nth-child(3n + 2) .card {
+    margin-inline: auto;
+  }
+
+  .archive__item:nth-child(3n) .card {
+    margin-left: auto;
   }
 
   .card__mount {

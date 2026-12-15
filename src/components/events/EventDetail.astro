@@ -13,7 +13,7 @@ import EventMeta from './EventMeta.astro';
 import RichText from './RichText.astro';
 import StatusMark from './StatusMark.astro';
 import type { PamiEvent } from '../../types/event';
-import { formatDate, formatWeekday } from '../../lib/format';
+import { formatDate, formatWeekday, keepLastWord } from '../../lib/format';
 
 type Props = {
   event: PamiEvent;
@@ -34,7 +34,7 @@ const { event } = Astro.props;
         <time datetime={event.startAt.toISOString()}>{formatDate(event.startAt)}</time>
         <span class="cap">{formatWeekday(event.startAt)}</span>
       </p>
-      <h1 class="event-head__title">{event.title}</h1>
+      <h1 class="event-head__title">{keepLastWord(event.title)}</h1>
       {event.description && <p class="event-head__lead">{event.description}</p>}
       <div class="event-head__stamp"><StatusMark status={event.status} /></div>
     </div>
@@ -61,7 +61,7 @@ const { event } = Astro.props;
     display: grid;
     grid-template-rows: auto 1fr auto;
     gap: var(--space-lg);
-    height: 100%;
+    min-height: 100%;
     padding: var(--space-lg) calc(var(--space-md) + var(--safe-right)) var(--space-lg) calc(var(--space-md) + var(--safe-left));
   }
 
@@ -99,7 +99,7 @@ const { event } = Astro.props;
 
   .event-head__title {
     font-family: var(--font-serif);
-    font-size: var(--text-display);
+    font-size: min(var(--text-display), 10vh);
     font-weight: 300;
     line-height: 0.92;
     letter-spacing: -0.03em;

@@ -38,8 +38,7 @@ const [leadEn, ...restEn] = profile.bioEn;
       <header class="profile__head reveal">
         <p class="cap profile__kicker">Profile</p>
         <h1 class="profile__name">
-          {profile.name}
-          <span class="profile__name-ja" lang="ja">{profile.nameJa}</span>
+          {profile.name}{' '}<span class="profile__name-ja" lang="ja">{profile.nameJa}</span>
         </h1>
         <p class="cap profile__role">{profile.role} / {profile.location}</p>
       </header>
@@ -92,7 +91,7 @@ const [leadEn, ...restEn] = profile.bioEn;
     position: relative;
     display: grid;
     place-items: center;
-    height: 100%;
+    min-height: 100%;
     padding: var(--space-xl) var(--space-md) var(--space-lg);
   }
 

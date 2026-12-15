@@ -7,7 +7,7 @@
 import { Image } from 'astro:assets';
 import StatusMark from './StatusMark.astro';
 import type { PamiEvent } from '../../types/event';
-import { formatDate, formatWeekday } from '../../lib/format';
+import { formatDate, formatWeekday, keepLastWord } from '../../lib/format';
 import { sizedImage } from '../../lib/image';
 
 type Props = {
@@ -40,6 +40,7 @@ const visualWidths = event.image ? [320, 480, 640].filter((w) => w <= event.imag
           sizes={size === 'large' ? '(min-width: 64em) 26vw, (min-width: 36em) 40vw, 80vw' : '(min-width: 64em) 300px, 78vw'}
           alt={event.imageAlt ?? `${event.title} key visual`}
           loading={eager ? 'eager' : 'lazy'}
+          fetchpriority={eager ? 'high' : undefined}
         />
       ) : (
         <div class="flyer__type" aria-hidden="true">
@@ -60,7 +61,7 @@ const visualWidths = event.image ? [320, 480, 640].filter((w) => w <= event.imag
           </p>
           <Heading class="flyer__title">
             <a class="flyer__link" href={`/events/${event.slug}/`}>
-              {event.title}
+              {keepLastWord(event.title)}
             </a>
           </Heading>
           {place && <p class="cap flyer__place">{place}</p>}
@@ -87,13 +88,15 @@ const visualWidths = event.image ? [320, 480, 640].filter((w) => w <= event.imag
     z-index: 4;
   }
 
-  .flyer__link:focus-visible {
-    outline: none;
-  }
+  @supports selector(:has(*)) {
+    .flyer__link:focus-visible {
+      outline: none;
+    }
 
-  .flyer:has(.flyer__link:focus-visible) .flyer__paper {
-    outline: 2px solid var(--cobalt);
-    outline-offset: 5px;
+    .flyer:has(.flyer__link:focus-visible) .flyer__paper {
+      outline: 2px solid var(--cobalt);
+      outline-offset: 5px;
+    }
   }
 
   .flyer__paper {
@@ -134,7 +137,7 @@ const visualWidths = event.image ? [320, 480, 640].filter((w) => w <= event.imag
   }
 
   .flyer[data-status='past'] {
-    --pin: #b9b5a8;
+    --pin: var(--pin-past);
   }
 
   @media (hover: hover) {

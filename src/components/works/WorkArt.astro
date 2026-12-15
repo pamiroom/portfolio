@@ -36,6 +36,7 @@ const img = (source: ImageSource, first = false) => ({
   sizes,
   quality: 90,
   loading: first ? ('eager' as const) : ('lazy' as const),
+  fetchpriority: first ? ('high' as const) : undefined,
 });
 const alt = work.alt ?? work.title;
 ---
@@ -52,7 +53,7 @@ const alt = work.alt ?? work.title;
         <div class="poster__sheet mount">
           <span class="tape" style="--turn:-6deg;--tape-w:96px" />
           <span class="tape tape--paper poster__tape-b" style="--turn:5deg;--tape-w:64px" />
-          <Image {...img(work.image, eager)} alt={alt} fetchpriority={eager ? 'high' : undefined} />
+          <Image {...img(work.image, eager)} alt={alt} />
         </div>
       </div>
     )
@@ -248,7 +249,7 @@ const alt = work.alt ?? work.title;
   .zine__page--mid {
     rotate: -2.5deg;
     translate: -8px 6px;
-    background-color: #f7f2e2;
+    background-color: var(--paper-warm);
   }
 
   .zine__cover {
@@ -264,7 +265,7 @@ const alt = work.alt ?? work.title;
     width: 4px;
     height: 26px;
     border-radius: 1px;
-    background: linear-gradient(90deg, #9a988f, #d8d6ce 45%, #8c8a82);
+    background: linear-gradient(90deg, var(--staple-dark), var(--staple-light) 45%, var(--staple-dark));
     box-shadow: 0 1px 1px rgb(0 0 0 / 0.25);
   }
 
@@ -332,7 +333,7 @@ const alt = work.alt ?? work.title;
     padding: 30px 26px 40px;
     background:
       radial-gradient(circle at 12px 12px, rgb(37 36 32 / 0.08) 1.2px, transparent 1.6px) 0 0 / 14px 14px,
-      #ecebdf;
+      var(--sheet-backing);
     border-radius: 4px;
     box-shadow: var(--lift-1);
     rotate: 1deg;

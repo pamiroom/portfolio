@@ -18,7 +18,7 @@ const current = (await getPublishedEvents()).filter((event) => event.status !== 
     <JournalCover slot="left" works={works} />
 
     <div class="home">
-      <section class="featured" aria-labelledby="featured-heading">
+      <section class="featured" id="selected" aria-labelledby="featured-heading">
         <header class="running-head">
           <h2 class="cap" id="featured-heading">Selected works</h2>
           <p class="cap running-head__count">{featured.length} of {works.length}</p>
@@ -50,6 +50,10 @@ const current = (await getPublishedEvents()).filter((event) => event.status !== 
     padding-bottom: var(--space-xs);
     border-bottom: 1px solid var(--rule);
     color: var(--ink-soft);
+  }
+
+  .featured {
+    scroll-margin-top: calc(var(--mobile-bar) + var(--safe-top));
   }
 
   .featured__plates {

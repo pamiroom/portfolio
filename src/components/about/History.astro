@@ -56,11 +56,11 @@ const isExternal = (href: string) => /^https?:\/\//.test(href);
   /* punched holes down the margin */
   .history__holes {
     position: absolute;
-    top: 1.5rem;
-    bottom: 1.5rem;
+    top: calc(var(--ruled-offset) + 1.25rem - 6px);
+    bottom: 1rem;
     left: 0.7rem;
     width: 12px;
-    background: radial-gradient(circle at 6px 6px, var(--paper) 0 5px, rgb(37 36 32 / 0.18) 5.5px, transparent 6.5px) 0 0 / 12px 4.5rem repeat-y;
+    background: radial-gradient(circle at 6px 6px, var(--paper) 0 5px, rgb(37 36 32 / 0.18) 5.5px, transparent 6.5px) 0 0 / 12px 5rem repeat-y;
   }
 
   .history__heading {

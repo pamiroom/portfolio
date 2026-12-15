@@ -5,7 +5,7 @@ import Doodle from '../../components/journal/Doodle.astro';
 import EventBoard from '../../components/events/EventBoard.astro';
 import StatusMark from '../../components/events/StatusMark.astro';
 import { getPublishedEvents } from '../../lib/events';
-import { formatDate } from '../../lib/format';
+import { formatDate, keepLastWord } from '../../lib/format';
 
 const events = await getPublishedEvents();
 const current = events.filter((event) => event.status !== 'past');
@@ -31,7 +31,7 @@ const past = events.filter((event) => event.status === 'past');
                     <span class="cap agenda__date">
                       <time datetime={event.startAt.toISOString()}>{formatDate(event.startAt)}</time>
                     </span>
-                    <span class="agenda__title">{event.title}</span>
+                    <span class="agenda__title">{keepLastWord(event.title)}</span>
                     <StatusMark status={event.status} />
                   </a>
                 </li>
@@ -69,9 +69,9 @@ const past = events.filter((event) => event.status === 'past');
     display: grid;
     grid-template-rows: 1fr auto;
     gap: var(--space-xl);
-    height: 100%;
+    min-height: 100%;
     padding: var(--space-lg) calc(var(--space-md) + var(--safe-right)) var(--space-lg) calc(var(--space-md) + var(--safe-left));
-    overflow: clip;
+    overflow-x: clip;
   }
 
   .events-head__title-block {
@@ -176,6 +176,13 @@ const past = events.filter((event) => event.status === 'past');
     font-size: var(--text-title);
     font-weight: 300;
     line-height: 1.15;
+  }
+
+  /* On narrow desktops the flower would run into the chapter tabs. */
+  @media (min-width: 64em) and (max-width: 79.99em) {
+    .events-head :global(.events-head__doodle) {
+      display: none;
+    }
   }
 
   @media (min-width: 64em) {
