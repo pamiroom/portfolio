@@ -1,0 +1,286 @@
+---
+/**
+ * The last pages before the colophon: a photo of Pami with the first line of
+ * her profile (→ About), the next event pinned up as a flyer (→ Events), and
+ * an Instagram sticky note.
+ */
+import { Image } from 'astro:assets';
+import Doodle from '../journal/Doodle.astro';
+import EventFlyer from '../events/EventFlyer.astro';
+import { profile } from '../../data/profile';
+import type { PamiEvent } from '../../types/event';
+
+type Props = {
+  /** Upcoming and ongoing events, soonest first. */
+  current: PamiEvent[];
+};
+
+const { current } = Astro.props;
+const next = current[0];
+const instagram = profile.links.find((link) => link.label === 'Instagram');
+---
+
+<section class="notes" aria-label="About and events">
+  <article class="note-about reveal" aria-labelledby="note-about-title" style="--reveal-turn:-2deg">
+    <figure class="note-about__photo">
+      <span class="tape" style="--turn:-8deg;--tape-w:84px"></span>
+      <Image src={profile.portrait} alt={profile.portraitAlt} widths={[280, 440, 640]} sizes="(min-width: 64em) 260px, 56vw" loading="lazy" />
+      <figcaption class="hand note-about__caption" lang="ja">{profile.nameJa}</figcaption>
+    </figure>
+    <div class="note-about__text">
+      <h2 class="cap note-about__kicker" id="note-about-title">About</h2>
+      <p class="note-about__en" lang="en">{profile.bioEn[0]}</p>
+      <p class="note-about__name">
+        {profile.name} <span lang="ja">{profile.nameJa}</span>
+        <span class="cap note-about__role">{profile.role} / {profile.location}</span>
+      </p>
+      <a class="note-link" href="/about/">
+        Read the profile <span class="glyph" aria-hidden="true">→</span>
+      </a>
+    </div>
+  </article>
+
+  <article class="note-events reveal" aria-labelledby="note-events-title" style="--reveal-turn:2deg">
+    <div class="note-events__text">
+      <h2 class="cap note-events__kicker" id="note-events-title">Events</h2>
+      {
+        next ? (
+          <p class="note-events__lead">The next one is pinned up here.</p>
+        ) : (
+          <p class="note-events__lead">Nothing scheduled right now. Check back soon.</p>
+        )
+      }
+      <a class="note-link" href="/events/">
+        {next ? 'All events' : 'Past events'} <span class="glyph" aria-hidden="true">→</span>
+      </a>
+    </div>
+    {
+      next && (
+        <div class="note-events__flyer">
+          <EventFlyer event={next} size="small" headingLevel={3} />
+        </div>
+      )
+    }
+  </article>
+
+  {
+    instagram && (
+      <a class="sticky-note reveal" href={instagram.href} rel="me noopener" style="--reveal-turn:-3deg">
+        <Doodle mark="pixel-star" size="22px" class="sticky-note__star" />
+        <span class="cap sticky-note__label">{instagram.label}</span>
+        <span class="sticky-note__handle">
+          {instagram.handle ?? instagram.label}<span class="glyph" aria-hidden="true">&nbsp;↗</span>
+        </span>
+      </a>
+    )
+  }
+</section>
+
+<style>
+  .notes {
+    display: grid;
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    gap: var(--space-2xl) var(--space-md);
+  }
+
+  .note-link {
+    display: inline-flex;
+    gap: 0.5em;
+    align-items: center;
+    justify-self: start;
+    min-height: var(--tap);
+    font-family: var(--font-serif);
+    font-size: var(--text-lead);
+    font-style: italic;
+    background: linear-gradient(currentColor, currentColor) 0 calc(100% - 8px) / 100% 1px no-repeat;
+  }
+
+  @media (hover: hover) {
+    .note-link:hover {
+      color: var(--cobalt);
+    }
+  }
+
+  @media (hover: hover) and (prefers-reduced-motion: no-preference) {
+    .note-link:hover {
+      animation: underline-redraw 520ms var(--ease) both;
+    }
+  }
+
+  /* ── About ── */
+  .note-about {
+    grid-column: 1 / -1;
+    display: grid;
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    gap: var(--space-xl);
+    align-items: center;
+  }
+
+  .note-about__photo {
+    position: relative;
+    padding: 10px 10px 46px;
+    background: var(--paper-bright);
+    box-shadow: var(--lift-1);
+    rotate: -2.5deg;
+  }
+
+  .note-about__photo .tape {
+    top: -12px;
+    left: 50%;
+    translate: -50% 0;
+  }
+
+  .note-about__photo :global(img) {
+    width: 100%;
+    height: auto;
+  }
+
+  .note-about__caption {
+    position: absolute;
+    right: 16px;
+    bottom: 10px;
+    left: 16px;
+    color: var(--ink);
+    text-align: right;
+  }
+
+  .note-about__text {
+    display: grid;
+    gap: var(--space-md);
+  }
+
+  .note-about__kicker,
+  .note-events__kicker {
+    color: var(--ink-soft);
+  }
+
+  .note-about__en {
+    font-family: var(--font-serif);
+    font-size: clamp(2rem, 1.3rem + 2.4vw, 3.5rem);
+    font-style: italic;
+    font-weight: 300;
+    line-height: 1.02;
+    letter-spacing: -0.02em;
+  }
+
+  .note-about__name {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.2em 0.6em;
+    align-items: baseline;
+    font-family: var(--font-serif);
+    font-size: var(--text-lead);
+  }
+
+  .note-about__name [lang='ja'] {
+    font-family: var(--font-mincho);
+    font-size: 0.85em;
+    letter-spacing: var(--tracking-ja);
+  }
+
+  .note-about__role {
+    color: var(--ink-soft);
+  }
+
+  /* ── Events ── */
+  .note-events {
+    grid-column: 1 / -1;
+    display: grid;
+    grid-template-columns: minmax(0, 6fr) minmax(0, 6fr);
+    gap: var(--space-xl);
+    align-items: center;
+  }
+
+  .note-events__text {
+    display: grid;
+    gap: var(--space-md);
+    align-content: center;
+  }
+
+  .note-events__lead {
+    font-family: var(--font-serif);
+    font-size: var(--text-title);
+    font-weight: 300;
+    line-height: 1.1;
+    letter-spacing: -0.01em;
+  }
+
+  .note-events__flyer {
+    justify-self: center;
+    width: min(100%, 300px);
+  }
+
+  /* ── Instagram sticky note ── */
+  .sticky-note {
+    grid-column: 2 / span 6;
+    position: relative;
+    display: grid;
+    gap: 6px;
+    justify-self: start;
+    width: min(100%, 300px);
+    padding: 24px 24px 26px;
+    background: var(--yellow) var(--tex-grain);
+    box-shadow: var(--lift-1);
+    rotate: -2deg;
+    transition:
+      rotate var(--dur) var(--ease),
+      translate var(--dur) var(--ease),
+      box-shadow var(--dur) var(--ease);
+  }
+
+  /* curled bottom corner */
+  .sticky-note::after {
+    content: '';
+    position: absolute;
+    right: 0;
+    bottom: 0;
+    width: 26px;
+    height: 26px;
+    background: linear-gradient(135deg, rgb(37 36 32 / 0.12) 50%, var(--paper) 50%);
+  }
+
+  .sticky-note :global(.sticky-note__star) {
+    color: var(--cobalt);
+    margin-bottom: 4px;
+  }
+
+  .sticky-note__label {
+    color: var(--ink);
+  }
+
+  .sticky-note__handle {
+    font-family: var(--font-serif);
+    font-size: clamp(1.5rem, 1.2rem + 1vw, 2rem);
+    line-height: 1.1;
+    white-space: nowrap;
+  }
+
+  @media (hover: hover) {
+    .sticky-note:hover {
+      rotate: 0deg;
+      translate: 0 -4px;
+      box-shadow: var(--lift-2);
+    }
+  }
+
+  @media (max-width: 47.99em) {
+    .note-about,
+    .note-events {
+      grid-template-columns: minmax(0, 1fr);
+      gap: var(--space-lg);
+    }
+
+    .note-about__photo {
+      width: min(72%, 280px);
+    }
+
+    .note-events__flyer {
+      justify-self: end;
+      width: min(78%, 280px);
+    }
+
+    .sticky-note {
+      grid-column: 1 / -1;
+    }
+  }
+</style>

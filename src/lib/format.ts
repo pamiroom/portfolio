@@ -36,3 +36,11 @@ export function formatRange(start: Date, end?: Date): string {
   const tail = isoDay(start) === isoDay(end) ? formatTime(end) : `${formatDate(end)} (${formatWeekday(end)}) ${formatTime(end)}`;
   return `${head} — ${tail}`;
 }
+
+/**
+ * Glue a short last word to the one before it, so "ROOM NOTES 01" or
+ * "PAMI NIGHT #02" never leaves the number alone on the next line.
+ */
+export function keepLastWord(title: string): string {
+  return title.replace(/\s+(\S{1,4})$/, ' $1');
+}

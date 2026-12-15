@@ -1,0 +1,213 @@
+---
+/**
+ * The journal's chapters as navigation.
+ *  - "tabs": index tabs sticking out of the fore-edge of the book (desktop).
+ *  - "bar":  a slim sticky bar with a stitched hem (tablet / phone).
+ * Each tab keeps its section's colour from the old site: green, yellow, blue.
+ * The current chapter's tab is pulled out a little further.
+ */
+import { ROOMS, type RoomId } from '../../config/site';
+
+type Props = {
+  layout: 'tabs' | 'bar';
+  current: RoomId;
+};
+
+const { layout, current } = Astro.props;
+const path = Astro.url.pathname;
+---
+
+<nav class:list={['chapters', `chapters--${layout}`]} aria-label="Chapters">
+  {
+    layout === 'bar' && (
+      <a class="chapters__home" href="/">
+        <span class="chapters__mark" aria-hidden="true">p</span>
+        Pami
+      </a>
+    )
+  }
+  <ul class="chapters__list">
+    {
+      ROOMS.map((room) => (
+        <li>
+          <a
+            class="chapters__tab"
+            href={room.href}
+            data-room-tab={room.id}
+            data-current={room.id === current ? '' : undefined}
+            aria-current={room.href === path ? 'page' : undefined}
+          >
+            {room.label}
+          </a>
+        </li>
+      ))
+    }
+  </ul>
+</nav>
+
+<style>
+  .chapters__tab {
+    display: flex;
+    align-items: center;
+    font-family: var(--font-mono);
+    font-size: var(--text-cap);
+    letter-spacing: var(--tracking-cap);
+    text-transform: uppercase;
+  }
+
+  [data-room-tab='home'] {
+    --tab: var(--green);
+    --tab-ink: var(--on-green);
+  }
+
+  [data-room-tab='about'] {
+    --tab: var(--yellow);
+    --tab-ink: var(--ink);
+  }
+
+  [data-room-tab='events'] {
+    --tab: var(--cobalt);
+    --tab-ink: var(--on-green);
+  }
+
+  /* ── Tabs (desktop): out of the fore-edge, like a planner's index ── */
+  .chapters--tabs {
+    position: fixed;
+    top: clamp(40px, 12vh, 120px);
+    right: 0;
+    z-index: 30;
+  }
+
+  .chapters--tabs .chapters__list {
+    display: grid;
+    gap: 4px;
+    justify-items: end;
+  }
+
+  .chapters--tabs .chapters__tab {
+    justify-content: center;
+    width: 36px;
+    min-height: 104px;
+    padding: 14px 0;
+    writing-mode: vertical-rl;
+    letter-spacing: 0.16em;
+    background: var(--tab) var(--tex-grain);
+    color: var(--tab-ink);
+    border-radius: 4px 0 0 4px;
+    box-shadow:
+      -1px 0 0 rgb(37 36 32 / 0.08),
+      -4px 2px 8px -4px rgb(37 36 32 / 0.35);
+    transition:
+      width var(--dur) var(--ease),
+      box-shadow var(--dur) var(--ease);
+  }
+
+  /* The open chapter is pulled out further, like a tab marking the page. */
+  .chapters--tabs .chapters__tab[data-current] {
+    width: 48px;
+  }
+
+  @media (hover: hover) {
+    .chapters--tabs .chapters__tab:not([data-current]):hover {
+      width: 42px;
+    }
+  }
+
+  .chapters--tabs .chapters__tab:focus-visible {
+    width: 48px;
+    outline-offset: -4px;
+  }
+
+  /* ── Bar (tablet / phone) ───────────────────────────────── */
+  /* Made sticky by its wrapper in JournalSpread. */
+  .chapters--bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-sm);
+    min-height: calc(var(--mobile-bar) + var(--safe-top));
+    padding: var(--safe-top) calc(var(--space-md) + var(--safe-right)) 0 calc(var(--space-md) + var(--safe-left));
+    background: var(--paper) var(--tex-grain);
+    /* the hem: a stitched line in cobalt thread */
+    background-image:
+      repeating-linear-gradient(90deg, var(--cobalt) 0 7px, transparent 7px 12px),
+      var(--tex-grain);
+    background-size: 100% 1.5px, auto;
+    background-position: 0 calc(100% - 5px), 0 0;
+    background-repeat: no-repeat, repeat;
+    box-shadow: 0 6px 12px -10px rgb(37 36 32 / 0.4);
+  }
+
+  .chapters__home {
+    display: inline-flex;
+    gap: 8px;
+    align-items: center;
+    min-height: var(--tap);
+    font-family: var(--font-serif);
+    font-size: 1.375rem;
+    font-style: italic;
+    letter-spacing: -0.01em;
+  }
+
+  .chapters__mark {
+    display: grid;
+    place-items: center;
+    width: 26px;
+    height: 26px;
+    background: var(--cobalt);
+    color: var(--yellow);
+    font-family: var(--font-sans);
+    font-size: 1.125rem;
+    font-style: normal;
+    font-weight: 700;
+    line-height: 1;
+    padding-bottom: 4px;
+    rotate: -6deg;
+  }
+
+  .chapters--bar .chapters__list {
+    display: flex;
+    gap: 4px;
+  }
+
+  .chapters--bar .chapters__tab {
+    position: relative;
+    justify-content: center;
+    min-width: var(--tap);
+    min-height: var(--tap);
+    padding: 0 8px;
+  }
+
+  /* a small square of the chapter's colour, like a coloured page marker */
+  .chapters--bar .chapters__tab::before {
+    content: '';
+    width: 7px;
+    height: 7px;
+    margin-right: 6px;
+    background: var(--tab);
+    box-shadow: inset 0 0 0 1px rgb(37 36 32 / 0.15);
+  }
+
+  .chapters--bar .chapters__tab[data-current]::after {
+    content: '';
+    position: absolute;
+    inset: auto 8px 8px 21px;
+    height: 1.5px;
+    background: currentColor;
+  }
+
+  @media (max-width: 22.5em) {
+    .chapters--bar .chapters__tab {
+      padding: 0 5px;
+      letter-spacing: 0.04em;
+    }
+
+    .chapters--bar .chapters__tab::before {
+      display: none;
+    }
+
+    .chapters--bar .chapters__tab[data-current]::after {
+      left: 5px;
+    }
+  }
+</style>

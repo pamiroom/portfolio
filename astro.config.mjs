@@ -1,5 +1,5 @@
 // @ts-check
-import { defineConfig, envField } from 'astro/config';
+import { defineConfig, envField, fontProviders } from 'astro/config';
 import { loadEnv } from 'vite';
 import sitemap from '@astrojs/sitemap';
 import cloudflare from '@astrojs/cloudflare';
@@ -72,6 +72,43 @@ export default defineConfig({
     },
   },
   integrations: [deploymentGuards(), sitemap({ filter: (page) => !new URL(page).pathname.startsWith('/preview/') })],
+  // Self-hosted at build time (all SIL Open Font License). See src/styles/tokens.css for roles.
+  fonts: [
+    {
+      provider: fontProviders.fontsource(),
+      name: 'Newsreader',
+      cssVariable: '--font-newsreader',
+      weights: ['300 600'],
+      styles: ['normal', 'italic'],
+      subsets: ['latin'],
+      fallbacks: ['Georgia', 'serif'],
+    },
+    {
+      // Google serves CJK fonts in ~120 unicode-range slices: a page only downloads the glyphs it uses.
+      provider: fontProviders.google(),
+      name: 'Zen Old Mincho',
+      cssVariable: '--font-zen-old-mincho',
+      // One weight only: every slice adds an inline @font-face to each page.
+      weights: [400],
+      fallbacks: ['serif'],
+    },
+    {
+      provider: fontProviders.fontsource(),
+      name: 'IBM Plex Mono',
+      cssVariable: '--font-plex-mono',
+      weights: [400],
+      subsets: ['latin'],
+      fallbacks: ['monospace'],
+    },
+    {
+      provider: fontProviders.fontsource(),
+      name: 'Nanum Pen Script',
+      cssVariable: '--font-nanum-pen',
+      weights: [400],
+      subsets: ['latin'],
+      fallbacks: ['cursive'],
+    },
+  ],
   image: {
     // microCMS media is served from this host; Astro optimizes it at build time.
     domains: ['images.microcms-assets.io'],

@@ -1,4 +1,5 @@
 ---
+/** Event status as a rubber stamp: Upcoming / Now on / Past. */
 import type { EventStatus } from '../../types/event';
 
 type Props = {
@@ -13,37 +14,51 @@ const LABEL: Record<EventStatus, string> = {
 };
 ---
 
-<span class="status" data-status={status}>
-  {status === 'ongoing' && <span class="glyph status__blink" aria-hidden="true">✦</span>}
+<span class="stamp" data-status={status}>
+  {status === 'ongoing' && <span class="glyph stamp__blink" aria-hidden="true">✦</span>}
   {LABEL[status]}
 </span>
 
 <style>
-  .status {
-    font-size: var(--text-xs);
-    letter-spacing: var(--tracking-wide);
+  .stamp {
+    display: inline-flex;
+    gap: 0.35em;
+    align-items: center;
+    padding: 4px 8px 3px;
+    border: 1.5px solid currentColor;
+    border-radius: 3px;
+    background: color-mix(in srgb, var(--paper) 82%, transparent);
+    color: var(--cobalt);
+    font-family: var(--font-mono);
+    font-size: var(--text-cap);
+    letter-spacing: var(--tracking-cap);
+    line-height: 1.3;
     text-transform: uppercase;
     white-space: nowrap;
+    rotate: -7deg;
+    /* uneven ink, like a stamp pressed by hand */
+    -webkit-mask: radial-gradient(circle at 30% 40%, #000 55%, rgb(0 0 0 / 0.78) 100%);
+    mask: radial-gradient(circle at 30% 40%, #000 55%, rgb(0 0 0 / 0.78) 100%);
   }
 
-  .status[data-status='ongoing'] {
-    padding: 0 var(--space-2xs);
-    background: var(--room-invert-bg);
-    color: var(--room-invert-fg);
+  .stamp[data-status='ongoing'] {
+    background: var(--cobalt);
+    border-color: var(--cobalt);
+    color: var(--paper);
   }
 
-  .status__blink {
-    display: inline-block;
-    margin-inline-end: 0.2em;
+  .stamp[data-status='past'] {
+    color: var(--ink-soft);
+    rotate: 5deg;
   }
 
   @media (prefers-reduced-motion: no-preference) {
-    .status__blink {
-      animation: status-blink 1.2s steps(1, end) infinite;
+    .stamp__blink {
+      animation: stamp-blink 1.2s steps(1, end) infinite;
     }
   }
 
-  @keyframes status-blink {
+  @keyframes stamp-blink {
     50% {
       opacity: 0;
     }

@@ -1,12 +1,12 @@
 /**
- * Works shown in the centre column of the home page, top to bottom.
+ * Every work, in the order the archive on the home page shows them.
  *
  * To add a work:
  *   1. Put the image in src/assets/works/ (square or 4:5, ~400px is plenty).
  *   2. Import it below and add an entry to the array.
  * Give `url` to link out directly; otherwise /works/[slug] is generated.
  */
-import type { Work } from '../types/work';
+import type { FeaturedEntry, Work } from '../types/work';
 
 import roomNotes01 from '../assets/works/room-notes-01.png';
 import pForPami from '../assets/works/p-for-pami.png';
@@ -61,4 +61,20 @@ export const works: Work[] = [
   { slug: 'quiet-hours', title: 'Quiet Hours', year: 2025, category: 'Photograph', image: quietHours, alt: 'A dark navy field with one small yellow window' },
   { slug: 'star-index', title: 'Star Index', year: 2026, category: 'Identity', image: starIndex, alt: 'A blue four-point star on yellow' },
   { slug: 'last-train', title: 'LAST', year: 2024, category: 'Sign', image: lastTrain },
+];
+
+/**
+ * Works opened up as full plates at the top of the home page, in this order.
+ * Each plate's layout follows the work's category (poster, identity board,
+ * zine, print, sticker sheet, photograph); see src/lib/works.ts.
+ * `note` is an optional handwritten aside next to the plate. Keep it to facts
+ * already in the work's data.
+ */
+export const featured: FeaturedEntry[] = [
+  { slug: 'pami-night-01', note: 'two colourways' },
+  { slug: 'p-for-pami', note: 'p, then P' },
+  { slug: 'room-notes-01', note: '24 pages' },
+  { slug: 'small-weather' },
+  { slug: 'face-sticker' },
+  { slug: 'pami-night-00' },
 ];

@@ -1,0 +1,164 @@
+---
+/**
+ * The colophon on the last page: who made the journal, how to reach her, and
+ * the way on to the next chapter (the old site's "next room" arrow).
+ */
+import Doodle from './Doodle.astro';
+import { profile } from '../../data/profile';
+import { SITE, nextRoom, type RoomId } from '../../config/site';
+
+type Props = {
+  room: RoomId;
+};
+
+const { room } = Astro.props;
+const next = nextRoom(room);
+const year = new Date().getFullYear();
+---
+
+<footer class="colophon">
+  <a class="colophon__next" href={next.href}>
+    <span class="cap colophon__next-label">Next chapter</span>
+    <span class="colophon__next-title">{next.label}<span class="glyph" aria-hidden="true"> →</span></span>
+  </a>
+
+  <div class="colophon__sheet">
+    <Doodle mark="pixel-star" size="28px" class="colophon__star" />
+    <p class="colophon__name">
+      {profile.name} <span lang="ja">{profile.nameJa}</span>
+    </p>
+    <p class="cap colophon__role">{profile.role} / {profile.location}</p>
+
+    <dl class="colophon__facts">
+      <div>
+        <dt class="cap">Contact</dt>
+        <dd><a href={`mailto:${profile.email}`}>{profile.email}</a></dd>
+      </div>
+      {
+        profile.links.map((link) => (
+          <div>
+            <dt class="cap">{link.label}</dt>
+            <dd>
+              <a href={link.href} rel="me noopener">
+                {link.handle ?? link.label}
+                <span class="glyph" aria-hidden="true">↗</span>
+              </a>
+            </dd>
+          </div>
+        ))
+      }
+    </dl>
+
+    <p class="cap colophon__copy"><small>(C) {year} {SITE.name}.</small></p>
+  </div>
+</footer>
+
+<style>
+  .colophon {
+    display: grid;
+    gap: var(--space-xl);
+    padding: var(--space-2xl) var(--page-pad-x) calc(var(--space-xl) + var(--safe-bottom));
+  }
+
+  .colophon__next {
+    justify-self: end;
+    display: grid;
+    gap: 2px;
+    justify-items: end;
+    padding-block: var(--space-xs);
+    text-align: right;
+  }
+
+  .colophon__next-label {
+    color: var(--ink-soft);
+  }
+
+  .colophon__next-title {
+    font-family: var(--font-serif);
+    font-size: var(--text-title);
+    font-style: italic;
+    line-height: 1;
+    background: linear-gradient(currentColor, currentColor) 100% 100% / 0% 1px no-repeat;
+    transition: background-size var(--dur) var(--ease);
+  }
+
+  @media (hover: hover) {
+    .colophon__next:hover .colophon__next-title {
+      background-size: 100% 1px;
+      color: var(--cobalt);
+    }
+  }
+
+  /* The colophon itself: a typed slip on ruled-off paper, set in from the edge. */
+  .colophon__sheet {
+    position: relative;
+    display: grid;
+    gap: var(--space-xs);
+    padding-top: var(--space-md);
+    border-top: 1px solid var(--ink);
+  }
+
+  .colophon :global(.colophon__star) {
+    position: absolute;
+    top: -14px;
+    right: 0;
+    color: var(--cobalt);
+    background: var(--paper);
+    padding-left: 6px;
+  }
+
+  .colophon__name {
+    font-family: var(--font-serif);
+    font-size: var(--text-lead);
+    line-height: 1.2;
+  }
+
+  .colophon__name [lang='ja'] {
+    margin-left: 0.3em;
+    font-family: var(--font-mincho);
+    font-size: 0.8em;
+    letter-spacing: var(--tracking-ja);
+  }
+
+  .colophon__role {
+    color: var(--ink-soft);
+  }
+
+  .colophon__facts {
+    display: grid;
+    gap: var(--space-2xs);
+    margin-top: var(--space-sm);
+    font-family: var(--font-serif);
+    font-size: var(--text-body);
+  }
+
+  .colophon__facts > div {
+    display: grid;
+    grid-template-columns: 6.5rem minmax(0, 1fr);
+    gap: var(--space-sm);
+    align-items: baseline;
+  }
+
+  .colophon__facts dt {
+    color: var(--ink-soft);
+  }
+
+  .colophon__facts dd {
+    overflow-wrap: anywhere;
+  }
+
+  .colophon__facts a {
+    display: inline-block;
+    padding-block: 6px;
+    background-position: 0 calc(100% - 6px);
+  }
+
+  .colophon__copy {
+    margin-top: var(--space-md);
+    color: var(--ink-soft);
+  }
+
+  .colophon__copy small {
+    font-size: inherit;
+  }
+</style>

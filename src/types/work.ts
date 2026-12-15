@@ -19,3 +19,13 @@ export type Work = {
   /** Short text shown on /works/[slug]. */
   description?: string;
 };
+
+/** A work picked for the opening plates of the home page (src/data/works.ts). */
+export type FeaturedEntry = {
+  slug: string;
+  /** Short handwritten aside. Only facts already in the work's data. */
+  note?: string;
+};
+
+/** How a work is laid out as a plate: one paper treatment per kind of object. */
+export type PlateLayout = 'poster' | 'identity' | 'zine' | 'print' | 'sticker' | 'photo';

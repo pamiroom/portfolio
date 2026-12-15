@@ -1,15 +1,80 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
-import Intro from '../components/home/Intro.astro';
-import WorkColumn from '../components/home/WorkColumn.astro';
-import HomeIllustrations from '../components/home/HomeIllustrations.astro';
-import { getWorks } from '../lib/works';
+import JournalSpread from '../components/journal/JournalSpread.astro';
+import JournalCover from '../components/home/JournalCover.astro';
+import FeaturedPlate from '../components/home/FeaturedPlate.astro';
+import WorkArchive from '../components/home/WorkArchive.astro';
+import HomeNotes from '../components/home/HomeNotes.astro';
+import { getFeaturedWorks, getWorks } from '../lib/works';
+import { getPublishedEvents } from '../lib/events';
 
 const works = await getWorks();
+const featured = await getFeaturedWorks();
+const current = (await getPublishedEvents()).filter((event) => event.status !== 'past');
+const years = works.map((work) => work.year);
+const span = `${Math.min(...years)}–${Math.max(...years)}`;
 ---
 
-<BaseLayout room="home" sky={{ seed: 26, count: 40, depth: 4 }}>
-  <HomeIllustrations slot="background" />
-  <Intro />
-  <WorkColumn works={works} />
+<BaseLayout room="home">
+  <JournalSpread room="home" left="cover" leftLabel="Cover" runningHead={{ chapter: 'Works', detail: `${works.length} works, ${span}` }}>
+    <JournalCover slot="left" works={works} />
+
+    <div class="home">
+      <section class="featured" id="selected" aria-labelledby="featured-heading">
+        <h2 class="cap featured__heading" id="featured-heading">Selected works <span>{featured.length} of {works.length}</span></h2>
+        <div class="featured__plates">
+          {featured.map((entry, index) => <FeaturedPlate {...entry} index={index} />)}
+        </div>
+      </section>
+
+      <WorkArchive works={works} />
+
+      <HomeNotes current={current} />
+    </div>
+  </JournalSpread>
 </BaseLayout>
+
+<style>
+  .home {
+    display: grid;
+    gap: var(--space-3xl);
+    padding: var(--space-lg) 0 0;
+  }
+
+  .home > :global(*) {
+    margin-inline: var(--page-pad-x);
+  }
+
+  /* The archive sheet runs wider than the text measure, like a pasted-in spread. */
+  .home > :global(.archive) {
+    margin-inline: calc(var(--page-pad-x) * 0.4);
+  }
+
+  .featured__heading {
+    display: flex;
+    gap: var(--space-sm);
+    color: var(--cobalt);
+  }
+
+  .featured__heading span {
+    color: var(--ink-soft);
+  }
+
+  .featured {
+    scroll-margin-top: calc(var(--mobile-bar) + var(--safe-top));
+  }
+
+  .featured__plates {
+    container: plates / inline-size;
+    display: grid;
+    gap: var(--space-2xl);
+    padding-top: clamp(56px, 7vw, 110px);
+  }
+
+  /* Pull alternate plates up against the previous caption, like a collage. */
+  @container plates (min-width: 38rem) {
+    .featured__plates > :global(.plate:nth-child(even)) {
+      margin-top: calc(-1 * var(--space-lg));
+    }
+  }
+</style>

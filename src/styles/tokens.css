@@ -1,106 +1,106 @@
 /*
- * Design tokens.
- * Every page is a "room" with its own colour. Components only read the
- * semantic --room-* variables, so a new room needs one block here.
+ * Design tokens — "Pami's Creative Journal".
+ * The site is one notebook: a green cloth cover, cream pages, and things
+ * pasted onto them (prints, stickers, notes, tape). Components read these
+ * variables only; change a value here and every page follows.
  */
 :root {
-  /* Raw palette */
-  --green-deep: #007a0c;
-  --lime: #b6dc3e;
-  --lime-ink: #0d5a12;
-  --signal: #e4ff3d;
-  --star: #ffe500;
-  --blue: #1a2fd6;
-  --paper: #fbfbf6;
+  /* ── Colour ─────────────────────────────────────────────── */
+  --desk: #f3f0e7; /* background / facing page */
+  --paper: #faf8f1; /* page stock */
+  --paper-bright: #fffdf7; /* notes, mounts, polaroid frames */
+  --ink: #252420; /* main text */
+  --ink-soft: #6b685f; /* captions; #77746B darkened to pass WCAG AA on --paper */
+  --rule: #d1cec3; /* hairlines, ruled paper */
+  --green: #347324; /* cover cloth, Pami's room colour */
+  --green-deep: #24561a; /* spine, pressed areas */
+  --cobalt: #2525d9; /* thread, links, stamps */
+  --yellow: #e5ec58; /* tape, sticky notes, highlights */
+  --on-green: #faf8f1;
 
-  /* Type — swap --font-sans to drop in a Pami typeface later. */
-  --font-sans: 'Helvetica Neue', Helvetica, Arial, 'Hiragino Sans', 'Hiragino Kaku Gothic ProN',
-    'Noto Sans JP', 'Yu Gothic', sans-serif;
-  --tracking: 0.035em;
-  --tracking-wide: 0.08em;
+  /* Supporting paper tones (used sparingly by the paper objects) */
+  --paper-warm: #f7f2e2; /* middle sheet of a zine stack */
+  --sheet-backing: #ecebdf; /* sticker backing sheet */
+  --staple-light: #d8d6ce;
+  --staple-dark: #8c8a82;
+  --pin-past: #b9b5a8;
 
-  --text-2xs: 0.625rem; /* 10px */
-  --text-xs: 0.6875rem; /* 11px */
-  --text-sm: 0.75rem; /* 12px */
-  --text-md: 0.875rem; /* 14px */
-  --text-bio: clamp(0.9375rem, 0.75rem + 0.6vw, 1.375rem); /* 15 → 22px */
-  --text-list: clamp(0.8125rem, 0.7rem + 0.4vw, 1.125rem); /* 13 → 18px */
-  --text-display: clamp(1.5rem, 0.9rem + 2.6vw, 3.25rem); /* 24 → 52px */
+  /* Ruled lines and graph paper are drawn in a faint cobalt, like school paper. */
+  --line-faint: rgb(37 37 217 / 0.13);
+  --line-graph: rgb(37 37 217 / 0.09);
 
-  --leading-tight: 1.15;
-  --leading: 1.3;
-  --leading-loose: 1.55;
+  /* ── Type ───────────────────────────────────────────────── */
+  /* Fonts are self-hosted by Astro (astro.config.mjs › fonts); these are the roles. */
+  --font-serif: var(--font-newsreader), 'Hiragino Mincho ProN', 'Yu Mincho', serif;
+  --font-mincho: var(--font-zen-old-mincho), 'Hiragino Mincho ProN', 'Yu Mincho', serif;
+  --font-sans: 'Helvetica Neue', Helvetica, Arial, 'Hiragino Sans', 'Hiragino Kaku Gothic ProN', 'Noto Sans JP',
+    'Yu Gothic', sans-serif;
+  --font-mono: var(--font-plex-mono), ui-monospace, 'SFMono-Regular', Menlo, monospace;
+  --font-hand: var(--font-nanum-pen), 'Bradley Hand', cursive;
 
-  /* Space */
+  --text-cap: 0.6875rem; /* 11px — mono captions */
+  --text-sm: 0.8125rem; /* 13px */
+  --text-body: 0.9375rem; /* 15px */
+  --text-read: clamp(1rem, 0.94rem + 0.25vw, 1.125rem); /* 16 → 18px, long reading */
+  --text-lead: clamp(1.125rem, 1rem + 0.5vw, 1.5rem); /* 18 → 24px */
+  --text-title: clamp(1.625rem, 1.2rem + 1.6vw, 2.5rem); /* 26 → 40px, work titles */
+  --text-display: clamp(2.75rem, 1.6rem + 4.6vw, 6.5rem); /* 44 → 104px */
+  --text-cover: clamp(4.5rem, 2rem + 9vw, 11rem); /* the "Pami" on the cover */
+  --text-hand: clamp(1.375rem, 1.15rem + 0.7vw, 1.875rem);
+
+  --tracking-cap: 0.08em;
+  --tracking-ja: 0.05em;
+  --leading-tight: 1.05;
+  --leading: 1.45;
+  --leading-ja: 2; /* Japanese body text breathes */
+
+  /* ── Space ──────────────────────────────────────────────── */
   --space-3xs: 2px;
   --space-2xs: 4px;
   --space-xs: 8px;
   --space-sm: 12px;
-  --space-md: 16px;
-  --space-lg: 32px;
-  --space-xl: 64px;
-  --space-2xl: 128px;
-  --gutter: clamp(10px, 1vw, 16px);
+  --space-md: 20px;
+  --space-lg: 36px;
+  --space-xl: clamp(48px, 4vw + 24px, 80px);
+  --space-2xl: clamp(80px, 7vw + 30px, 160px);
+  --space-3xl: clamp(120px, 10vw + 40px, 240px);
 
-  /* Home column */
-  --thumb: 6.5rem; /* 104px on phones: big enough to tap */
-  --thumb-gap: clamp(3rem, 2rem + 2.5vw, 3.75rem);
+  /* Page margins inside the book */
+  --page-pad-x: clamp(20px, 5vw, 96px);
+  --page-pad-y: clamp(28px, 4vw, 72px);
 
-  /* Motion */
-  --dur-fast: 150ms;
-  --dur: 200ms;
-  --dur-slow: 300ms;
-  --ease: cubic-bezier(0.3, 0.7, 0.2, 1);
+  /* Spread geometry (desktop): cover/left page share and the stitched spine */
+  --spread-left: 42%;
+  --spine: 22px;
 
-  /* Hit area for small text links on touch screens */
+  /* ── Paper objects ─────────────────────────────────────── */
+  --tex-grain: url('../assets/paper/grain.svg');
+  --tex-cloth: url('../assets/paper/cloth.svg');
+  /* Things pasted on paper cast a short, soft shadow; nothing floats far above it. */
+  --lift-0: 0 1px 1px rgb(37 36 32 / 0.06), 0 2px 6px -3px rgb(37 36 32 / 0.18);
+  --lift-1: 0 1px 1px rgb(37 36 32 / 0.07), 0 10px 18px -12px rgb(37 36 32 / 0.38);
+  --lift-2: 0 2px 2px rgb(37 36 32 / 0.06), 0 18px 28px -16px rgb(37 36 32 / 0.42);
+  --mount: 8px; /* white border of a mounted print */
+
+  /* ── Motion ─────────────────────────────────────────────── */
+  --dur-fast: 160ms;
+  --dur: 280ms;
+  --dur-slow: 700ms;
+  --ease: cubic-bezier(0.25, 0.8, 0.25, 1);
+  --ease-settle: cubic-bezier(0.2, 0.9, 0.3, 1.15); /* a sheet of paper landing */
+
+  /* ── Misc ───────────────────────────────────────────────── */
   --tap: 44px;
-
-  /*
-   * Extra scroll every page gets beyond one screen. The RoomBar is a --tap tall
-   * band fixed mid-screen; scrolling at least its height plus the tallest line
-   * of text lets any line move fully above or below it, even on short pages.
-   */
-  --room-bar-clearance: calc(var(--tap) + var(--text-display));
-
+  --mobile-bar: 52px;
   --safe-top: env(safe-area-inset-top, 0px);
   --safe-right: env(safe-area-inset-right, 0px);
   --safe-bottom: env(safe-area-inset-bottom, 0px);
   --safe-left: env(safe-area-inset-left, 0px);
 }
 
-@media (min-width: 48em) {
-  :root {
-    --thumb: 5rem; /* 80px: tiny on purpose */
-  }
-}
-
-/* Rooms */
-[data-room='home'] {
-  --room-bg: var(--green-deep);
-  --room-fg: var(--signal);
-  --room-sub: var(--signal);
-  --room-accent: var(--star);
-  --room-invert-bg: var(--signal);
-  --room-invert-fg: var(--green-deep);
-  --room-bar-text: var(--text-sm);
-}
-
-[data-room='about'] {
-  --room-bg: var(--lime);
-  --room-fg: var(--blue);
-  --room-sub: var(--lime-ink);
-  --room-accent: var(--blue);
-  --room-invert-bg: var(--blue);
-  --room-invert-fg: var(--lime);
-  --room-bar-text: var(--text-list);
-}
-
-[data-room='events'] {
-  --room-bg: var(--blue);
-  --room-fg: var(--signal);
-  --room-sub: var(--paper);
-  --room-accent: var(--signal);
-  --room-invert-bg: var(--signal);
-  --room-invert-fg: var(--blue);
-  --room-bar-text: var(--text-sm);
-}
+/*
+ * Rooms (chapters): <html data-room="home|about|events">. Each chapter keeps
+ * the colour it had before the redesign as the colour of its index tab
+ * (EditorialNavigation). data-room is also the marker the production smoke
+ * test (scripts/xserver/smoke.sh) looks for: keep it on <html>.
+ */

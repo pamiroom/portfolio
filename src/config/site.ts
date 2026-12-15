@@ -22,13 +22,14 @@ export type Room = {
 };
 
 /**
- * The rooms in walking order. The arrow in the middle bar always leads to the
- * next room, and the last one loops back to the first.
+ * The rooms (chapters of the journal) in reading order. They are the index tabs
+ * on the edge of every page; the colophon links to the next one, and the last
+ * one loops back to the first.
  */
 export const ROOMS: Room[] = [
-  { id: 'home', label: 'PAMI', href: '/' },
-  { id: 'about', label: 'ABOUT', href: '/about/' },
-  { id: 'events', label: 'EVENTS', href: '/events/' },
+  { id: 'home', label: 'Works', href: '/' },
+  { id: 'about', label: 'About', href: '/about/' },
+  { id: 'events', label: 'Events', href: '/events/' },
 ];
 
 export function nextRoom(id: RoomId): Room {

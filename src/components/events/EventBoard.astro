@@ -1,0 +1,125 @@
+---
+/**
+ * A board of event flyers, pinned slightly askew. Used for "Now & Next"
+ * (bigger flyers) and the archive (smaller ones).
+ */
+import EventFlyer from './EventFlyer.astro';
+import type { PamiEvent } from '../../types/event';
+
+type Props = {
+  heading: string;
+  events: PamiEvent[];
+  size?: 'small' | 'large';
+  /** Load the first flyer eagerly (top of the page). */
+  eagerFirst?: boolean;
+};
+
+const { heading, events, size = 'large', eagerFirst = false } = Astro.props;
+const id = `board-${heading.toLowerCase().replace(/[^a-z0-9]+/g, '-')}`;
+/** A single flyer gets the page to itself: poster on one side, its details on the other. */
+const single = size === 'large' && events.length === 1;
+/** A fixed set of tilts and drops so the board never lines up perfectly. */
+const TURNS = [-2, 1.6, -0.8, 2.2, -1.6, 0.9];
+const DROPS = [0, 48, 16, 64, 8, 36];
+---
+
+<section class="board" data-size={size} data-single={single ? '' : undefined} aria-labelledby={id}>
+  <h2 class="board__heading" id={id}>{heading}</h2>
+  <ol class="board__list">
+    {
+      events.map((event, index) => (
+        <li class="board__item reveal" style={`--drop:${DROPS[index % DROPS.length]}px;--reveal-turn:${TURNS[index % TURNS.length]}deg`}>
+          <EventFlyer event={event} size={size} turn={TURNS[index % TURNS.length]} eager={eagerFirst && index === 0} lead={single} />
+        </li>
+      ))
+    }
+  </ol>
+</section>
+
+<style>
+  .board {
+    display: grid;
+    gap: var(--space-xl);
+  }
+
+  .board__heading {
+    padding-bottom: var(--space-xs);
+    border-bottom: 1px solid var(--ink);
+    font-family: var(--font-serif);
+    font-size: var(--text-title);
+    font-style: italic;
+    font-weight: 300;
+    line-height: 1.1;
+  }
+
+  .board__list {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 15rem), 1fr));
+    gap: var(--space-xl) var(--space-lg);
+    align-items: start;
+  }
+
+  .board[data-size='small'] .board__list {
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 11rem), 1fr));
+    gap: var(--space-lg) var(--space-md);
+  }
+
+  @media (min-width: 36em) {
+    .board__item {
+      margin-top: var(--drop);
+    }
+
+    .board[data-single] .board__list {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .board[data-single] :global(.flyer) {
+      grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+      align-items: end;
+      gap: var(--space-lg);
+    }
+
+    .board[data-single] :global(.flyer__title) {
+      font-size: var(--text-title);
+    }
+
+    .board[data-single] :global(.flyer__caption) {
+      padding-bottom: var(--space-md);
+    }
+
+    /* keep the stamp on the poster's corner, not at the far edge of the row */
+    .board[data-single] :global(.flyer__pin) {
+      left: 26%;
+    }
+
+    .board[data-single] :global(.flyer__stamp) {
+      right: calc(47.6% + var(--space-lg) / 2 - 10px);
+    }
+  }
+
+  @media (max-width: 35.99em) {
+    .board__list {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .board__item {
+      width: 82%;
+    }
+
+    .board__item:nth-child(even) {
+      justify-self: end;
+    }
+
+    .board[data-size='small'] .board__list {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .board[data-size='small'] .board__item {
+      width: auto;
+    }
+
+    .board[data-size='small'] .board__item:nth-child(even) {
+      margin-top: 40px;
+    }
+  }
+</style>

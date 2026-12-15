@@ -1,0 +1,86 @@
+---
+/**
+ * Decorative marks drawn on the pages: Pami's hand-drawn stars and flowers
+ * (src/assets/material) and the pixel marks from the old site (star, sparkle, p).
+ * Always decorative: hidden from assistive tech and never catches the pointer.
+ * Colour follows `color` (currentColor), so the same mark works on the green
+ * cover and on paper.
+ */
+import illustration01 from '../../assets/material/illustration01.svg';
+import illustration02 from '../../assets/material/illustration02.svg';
+import illustration03 from '../../assets/material/illustration03.svg';
+import illustration04 from '../../assets/material/illustration04.svg';
+import illustration05 from '../../assets/material/illustration05.svg';
+
+const HAND = {
+  'big-star': illustration01,
+  sparkle: illustration02,
+  star: illustration03,
+  flower: illustration04,
+  'small-flower': illustration05,
+} as const;
+
+/** 9×9 pixel marks, shared with the favicon's star. */
+const PIXEL = {
+  'pixel-star': 'M4 0h1v3h1v1h2v1H6v1H5v3H4V6H3V5H1V4h2V3h1z',
+  'pixel-sparkle': 'M4 1h1v3h3v1H5v3H4V5H1V4h3zM2 2h1v1H2zM6 2h1v1H6zM2 6h1v1H2zM6 6h1v1H6z',
+  'pixel-p': 'M2 1h5v1h1v3H7v1H3v2H2zM3 2v3h4V2z',
+} as const;
+
+type Props = {
+  mark: keyof typeof HAND | keyof typeof PIXEL;
+  /** CSS width, e.g. "64px" or "clamp(...)". */
+  size?: string;
+  class?: string;
+  style?: string;
+};
+
+const { mark, size = '48px', class: className, style = '' } = Astro.props;
+const hand = mark in HAND ? HAND[mark as keyof typeof HAND] : undefined;
+const pixel = mark in PIXEL ? PIXEL[mark as keyof typeof PIXEL] : undefined;
+---
+
+{
+  hand && (
+    <span
+      class:list={['doodle', className]}
+      aria-hidden="true"
+      style={`--doodle:url("${hand.src}");--ratio:${hand.width}/${hand.height};width:${size};${style}`}
+    />
+  )
+}
+{
+  pixel && (
+    <svg
+      class:list={['doodle', 'doodle--pixel', className]}
+      viewBox="0 0 9 9"
+      aria-hidden="true"
+      focusable="false"
+      shape-rendering="crispEdges"
+      style={`width:${size};${style}`}
+    >
+      <path fill="currentColor" d={pixel} />
+    </svg>
+  )
+}
+
+<style>
+  .doodle {
+    display: block;
+    flex: none;
+    pointer-events: none;
+    user-select: none;
+  }
+
+  span.doodle {
+    aspect-ratio: var(--ratio);
+    background: currentColor;
+    -webkit-mask: var(--doodle) center / contain no-repeat;
+    mask: var(--doodle) center / contain no-repeat;
+  }
+
+  .doodle--pixel {
+    height: auto;
+    aspect-ratio: 1;
+  }
+</style>

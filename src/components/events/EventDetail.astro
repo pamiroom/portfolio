@@ -1,114 +1,153 @@
 ---
 /**
- * The body of an event page. Shared by the static /events/[slug]/ page and the
- * microCMS preview, so a preview always looks exactly like the published page.
- * A page can put a notice above the heading through the "notice" slot.
+ * An event page as a journal spread. Shared by the static /events/[slug]/ page
+ * and the microCMS preview, so a preview always looks exactly like the
+ * published page. A page can put a notice above the title through the
+ * "notice" slot.
+ *
+ * Left page: date, title, facts. Right page: the flyer and the text.
  */
-import { Image } from 'astro:assets';
-import SiteNav from '../common/SiteNav.astro';
+import JournalSpread from '../journal/JournalSpread.astro';
+import EventFlyer from './EventFlyer.astro';
 import EventMeta from './EventMeta.astro';
 import RichText from './RichText.astro';
+import StatusMark from './StatusMark.astro';
 import type { PamiEvent } from '../../types/event';
-import { formatDate } from '../../lib/format';
-import { sizedImage } from '../../lib/image';
+import { formatDate, formatWeekday, keepLastWord } from '../../lib/format';
 
 type Props = {
   event: PamiEvent;
 };
 
 const { event } = Astro.props;
-/** Key visual display width; small on purpose, like everything else here. */
-const VISUAL_WIDTH = 360;
 ---
 
-<div class="event__nav"><SiteNav current="events" /></div>
+<JournalSpread room="events" leftLabel={event.title} runningHead={{ chapter: 'Events', detail: formatDate(event.startAt) }}>
+  <div slot="left" class="event-head">
+    <a class="cap event-head__back" href="/events/">
+      <span class="glyph" aria-hidden="true">←</span> All events
+    </a>
 
-<article class="event">
-  <header class="event__head">
-    <slot name="notice" />
-    <p class="event__date">
-      <time datetime={event.startAt.toISOString()}>{formatDate(event.startAt)}</time>
-    </p>
-    <h1 class="event__title">{event.title}</h1>
-    {event.description && <p class="event__lead">{event.description}</p>}
-  </header>
+    <div class="event-head__body">
+      <slot name="notice" />
+      <p class="event-head__date">
+        <time datetime={event.startAt.toISOString()}>{formatDate(event.startAt)}</time>
+        <span class="cap">{formatWeekday(event.startAt)}</span>
+      </p>
+      <h1 class="event-head__title">{keepLastWord(event.title)}</h1>
+      {event.description && <p class="event-head__lead">{event.description}</p>}
+      <div class="event-head__stamp"><StatusMark status={event.status} /></div>
+    </div>
 
-  <div class="event__body">
+    <EventMeta event={event} />
+  </div>
+
+  <div class="event-page">
+    <div class="event-page__flyer reveal">
+      <EventFlyer event={event} eager turn={-1.2} bare />
+    </div>
     {
-      event.image && (
-        <figure class="event__visual">
-          <Image
-            {...sizedImage(event.image, VISUAL_WIDTH)}
-            densities={[1, 2]}
-            alt={event.imageAlt ?? `${event.title} key visual`}
-            loading="eager"
-          />
-        </figure>
+      event.contentHtml && (
+        <section class="event-page__text reveal" aria-label="Details" style="--reveal-turn:1deg">
+          <RichText html={event.contentHtml} />
+        </section>
       )
     }
-    <div class="event__text">
-      <EventMeta event={event} />
-      <RichText html={event.contentHtml} />
-    </div>
   </div>
-</article>
+</JournalSpread>
 
 <style>
-  .event__nav {
-    margin-bottom: var(--space-xl);
+  .event-head {
+    display: grid;
+    grid-template-rows: auto 1fr auto;
+    gap: var(--space-lg);
+    min-height: 100%;
+    padding: var(--space-lg) calc(var(--space-md) + var(--safe-right)) var(--space-lg) calc(var(--space-md) + var(--safe-left));
   }
 
-  .event__head {
-    margin-bottom: var(--space-xl);
+  .event-head__back {
+    justify-self: start;
+    display: inline-flex;
+    gap: 0.5em;
+    align-items: center;
+    min-height: var(--tap);
+    color: var(--ink-soft);
   }
 
-  .event__date {
-    font-variant-numeric: tabular-nums;
+  @media (hover: hover) {
+    .event-head__back:hover {
+      color: var(--cobalt);
+    }
   }
 
-  .event__title {
-    margin-top: var(--space-2xs);
-    font-size: var(--text-display);
-    line-height: 1;
-    letter-spacing: -0.01em;
-    text-transform: uppercase;
+  .event-head__body {
+    display: grid;
+    gap: var(--space-md);
+    align-content: end;
+    justify-items: start;
+  }
+
+  .event-head__date {
+    display: flex;
+    gap: var(--space-sm);
+    align-items: baseline;
+    font-family: var(--font-mono);
+    font-size: clamp(1rem, 0.85rem + 0.6vw, 1.375rem);
+    letter-spacing: 0.04em;
+    color: var(--cobalt);
+  }
+
+  .event-head__title {
+    font-family: var(--font-serif);
+    font-size: min(var(--text-display), 10vh);
+    font-weight: 300;
+    line-height: 0.92;
+    letter-spacing: -0.03em;
     overflow-wrap: anywhere;
   }
 
-  .event__lead {
-    max-width: 36em;
-    margin-top: var(--space-sm);
-    font-size: var(--text-md);
-    color: var(--room-sub);
+  .event-head__lead {
+    max-width: 26rem;
+    font-family: var(--font-serif);
+    font-size: var(--text-lead);
+    font-style: italic;
+    line-height: 1.4;
   }
 
-  .event__body {
+  .event-page {
     display: grid;
-    /* minmax(0, …) so a long URL in the CMS text can't widen the page */
-    grid-template-columns: minmax(0, 1fr);
-    gap: var(--space-lg);
+    gap: var(--space-2xl);
+    justify-items: center;
+    padding: var(--space-xl) var(--page-pad-x) 0;
   }
 
-  .event__visual {
-    width: min(100%, 22.5rem);
+  .event-page__flyer {
+    width: min(100%, 26rem);
   }
 
-  .event__text {
-    display: grid;
-    gap: var(--space-xl);
-    align-content: start;
+  .event-page__text {
+    justify-self: stretch;
+    max-width: 38rem;
   }
 
   @media (min-width: 64em) {
-    .event__body {
-      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-      gap: var(--space-xl);
+    .event-head {
+      padding: clamp(28px, 5vh, 56px) clamp(28px, 3.4vw, 60px);
     }
 
-    .event__visual {
-      justify-self: end;
-      order: 2;
-      width: clamp(12rem, 18vw, 22.5rem);
+
+    .event-page {
+      padding-top: var(--space-xl);
+    }
+  }
+
+  @media (max-width: 63.99em) {
+    .event-head {
+      padding-bottom: var(--space-xl);
+    }
+
+    .event-page__flyer {
+      width: min(84%, 24rem);
     }
   }
 </style>
