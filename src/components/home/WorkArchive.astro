@@ -1,0 +1,336 @@
+---
+/**
+ * Every work, as a contact sheet of mounted prints in an uneven editorial grid.
+ * Each print keeps its own proportions; sizes and offsets follow a fixed,
+ * hand-tuned rhythm so the page never looks like a uniform card grid.
+ *
+ * Category filter without JavaScript: native radio buttons + :has(). Without
+ * :has() support every work simply stays visible.
+ */
+import { Image } from 'astro:assets';
+import type { Work } from '../../types/work';
+import { categoriesOf, categoryId, workHref, workMeta } from '../../lib/works';
+import { sizedImage } from '../../lib/image';
+
+type Props = {
+  works: Work[];
+};
+
+const { works } = Astro.props;
+const categories = categoriesOf(works);
+
+/**
+ * The rhythm, repeated every 9 works: column span (of 12), vertical drop and tilt.
+ * Rows of 5 + 4 + 3 / 3 + 5 + 4 / 4 + 3 + 5 add up to 12, so rows stay full.
+ */
+const RHYTHM = [
+  { span: 5, drop: 0, turn: -1.2 },
+  { span: 4, drop: 64, turn: 1.4 },
+  { span: 3, drop: 18, turn: -0.6 },
+  { span: 3, drop: 40, turn: 0.8 },
+  { span: 5, drop: 0, turn: -1.6 },
+  { span: 4, drop: 88, turn: 1 },
+  { span: 4, drop: 12, turn: 1.2 },
+  { span: 3, drop: 72, turn: -1.4 },
+  { span: 5, drop: 24, turn: 0.5 },
+];
+
+// One rule per category: when its radio is checked, hide every other category.
+const filterCss = categories
+  .map(
+    ({ id }) => `.archive:has(#filter-${id}:checked) .archive__item:not([data-category="${id}"]){display:none}`,
+  )
+  .join('');
+---
+
+<section class="archive" id="works" aria-labelledby="archive-heading">
+  <header class="archive__head">
+    <h2 class="archive__title" id="archive-heading">All works</h2>
+    <p class="cap archive__total">
+      {works.length} works
+    </p>
+  </header>
+
+  <fieldset class="archive__filter">
+    <legend class="cap archive__legend">Filter by kind</legend>
+    <div class="archive__options">
+      <span class="archive__option">
+        <input type="radio" name="work-filter" id="filter-all" value="all" checked />
+        <label for="filter-all">All <span class="archive__n">{works.length}</span></label>
+      </span>
+      {
+        categories.map((category) => (
+          <span class="archive__option">
+            <input type="radio" name="work-filter" id={`filter-${category.id}`} value={category.id} />
+            <label for={`filter-${category.id}`}>
+              {category.name} <span class="archive__n">{category.count}</span>
+            </label>
+          </span>
+        ))
+      }
+    </div>
+  </fieldset>
+
+  <ol class="archive__grid">
+    {
+      works.map((work, index) => {
+        const rhythm = RHYTHM[index % RHYTHM.length]!;
+        const external = Boolean(work.url);
+        return (
+          <li
+            class="archive__item"
+            data-category={work.category ? categoryId(work.category) : undefined}
+            style={`--span:${rhythm.span};--drop:${rhythm.drop}px;--turn:${rhythm.turn}deg`}
+          >
+            <a class="card" href={workHref(work)} {...(external ? { rel: 'noopener' } : {})}>
+              <span class="card__mount">
+                <Image
+                  {...sizedImage(work.image, 360)}
+                  widths={[Math.min(200, work.image.width), Math.min(360, work.image.width)]}
+                  sizes="(min-width: 64em) 22vw, (min-width: 36em) 34vw, 46vw"
+                  quality={90}
+                  alt={work.alt ?? ''}
+                  loading="lazy"
+                />
+              </span>
+              <span class="card__caption">
+                <span class="card__title">{work.title}</span>
+                <span class="cap card__meta">
+                  {workMeta(work)}
+                  {external && (
+                    <>
+                      <span class="glyph" aria-hidden="true">
+                        {' '}↗
+                      </span>
+                      <span class="visually-hidden">(external site)</span>
+                    </>
+                  )}
+                </span>
+              </span>
+            </a>
+          </li>
+        );
+      })
+    }
+  </ol>
+
+  <p class="hand archive__end" aria-hidden="true">{works.length} things so far ✦</p>
+</section>
+
+<style is:inline set:html={filterCss}></style>
+
+<style>
+  .archive {
+    scroll-margin-top: calc(var(--mobile-bar) + var(--safe-top) + 12px);
+  }
+
+  @media (min-width: 64em) {
+    .archive {
+      scroll-margin-top: var(--space-lg);
+    }
+  }
+
+  .archive__head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: var(--space-xs) var(--space-md);
+    padding-bottom: var(--space-sm);
+    border-bottom: 1px solid var(--ink);
+  }
+
+  .archive__title {
+    font-family: var(--font-serif);
+    font-size: var(--text-display);
+    font-weight: 300;
+    font-style: italic;
+    line-height: 0.9;
+    letter-spacing: -0.03em;
+  }
+
+  .archive__total {
+    color: var(--ink-soft);
+  }
+
+  /* ── Filter: an index of kinds, typed like a drawer label ── */
+  .archive__filter {
+    margin: var(--space-md) 0 var(--space-xl);
+    padding: 0;
+    border: 0;
+    min-width: 0;
+  }
+
+  .archive__legend {
+    margin-bottom: var(--space-xs);
+    padding: 0;
+    color: var(--ink-soft);
+  }
+
+  .archive__options {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 2px 4px;
+  }
+
+  .archive__option {
+    position: relative;
+  }
+
+  .archive__option input {
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    margin: 0;
+    cursor: pointer;
+  }
+
+  .archive__option label {
+    display: inline-flex;
+    align-items: baseline;
+    gap: 5px;
+    min-height: 36px;
+    padding: 9px 10px 7px;
+    font-family: var(--font-serif);
+    font-size: 1.0625rem;
+    line-height: 1.1;
+    cursor: pointer;
+    transition:
+      background-color var(--dur-fast) linear,
+      color var(--dur-fast) linear;
+  }
+
+  .archive__n {
+    font-family: var(--font-mono);
+    font-size: 0.625rem;
+    color: var(--ink-soft);
+    translate: 0 -0.5em;
+  }
+
+  @media (hover: hover) {
+    .archive__option:hover label {
+      color: var(--cobalt);
+    }
+  }
+
+  /* The chosen kind is marked like a highlighter stroke. */
+  .archive__option input:checked + label {
+    background: linear-gradient(transparent 46%, var(--yellow) 46%, var(--yellow) 84%, transparent 84%);
+    color: var(--ink);
+  }
+
+  .archive__option input:focus-visible + label {
+    outline: 2px solid var(--cobalt);
+    outline-offset: 1px;
+  }
+
+  @media (pointer: coarse) {
+    .archive__option label {
+      min-height: var(--tap);
+      padding-block: 13px 11px;
+    }
+  }
+
+  /* ── The contact sheet ── */
+  .archive__grid {
+    display: grid;
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    grid-auto-flow: row dense;
+    gap: var(--space-xl) clamp(14px, 2vw, 32px);
+    align-items: start;
+  }
+
+  .archive__item {
+    grid-column: span var(--span);
+    margin-top: var(--drop);
+  }
+
+  .card {
+    display: grid;
+    gap: var(--space-sm);
+    outline: none;
+  }
+
+  .card__mount {
+    display: block;
+    padding: 7px;
+    background: var(--paper-bright);
+    box-shadow: var(--lift-0);
+    rotate: var(--turn);
+    transition:
+      rotate var(--dur) var(--ease),
+      translate var(--dur) var(--ease),
+      box-shadow var(--dur) var(--ease);
+  }
+
+  .card__mount :global(img) {
+    width: 100%;
+    height: auto;
+  }
+
+  .card__caption {
+    display: grid;
+    gap: 2px;
+    padding-inline: 2px;
+  }
+
+  .card__title {
+    font-family: var(--font-serif);
+    font-size: clamp(1rem, 0.9rem + 0.35vw, 1.25rem);
+    line-height: 1.15;
+  }
+
+  .card__meta {
+    color: var(--ink-soft);
+  }
+
+  @media (hover: hover) {
+    .card:hover .card__mount {
+      rotate: 0deg;
+      translate: 0 -5px;
+      box-shadow: var(--lift-2);
+    }
+
+    .card:hover .card__title {
+      color: var(--cobalt);
+    }
+  }
+
+  .card:focus-visible .card__mount {
+    outline: 2px solid var(--cobalt);
+    outline-offset: 4px;
+    rotate: 0deg;
+  }
+
+  .archive__end {
+    margin-top: var(--space-2xl);
+    text-align: center;
+  }
+
+  /* Phones: a two-up zine layout that swings left and right. */
+  @media (max-width: 35.99em) {
+    .archive__grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: var(--space-lg) var(--space-md);
+    }
+
+    .archive__item {
+      grid-column: auto;
+      margin-top: 0;
+    }
+
+    .archive__item:nth-child(even) {
+      margin-top: 44px;
+    }
+
+    .archive__item:nth-child(4n + 1) .card__mount,
+    .archive__item:nth-child(4n + 2) .card__mount {
+      width: 94%;
+    }
+
+    .archive__item:nth-child(4n + 3) .card__mount {
+      width: 88%;
+      margin-left: 8%;
+    }
+  }
+</style>

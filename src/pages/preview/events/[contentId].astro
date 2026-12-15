@@ -9,7 +9,7 @@
  */
 import BaseLayout from '../../../layouts/BaseLayout.astro';
 import EventDetail from '../../../components/events/EventDetail.astro';
-import SiteNav from '../../../components/common/SiteNav.astro';
+import JournalSpread from '../../../components/journal/JournalSpread.astro';
 import { getPreviewEvent, type PreviewResult } from '../../../lib/events';
 
 export const prerender = false;
@@ -34,7 +34,7 @@ Astro.response.headers.set('X-Robots-Tag', 'noindex, nofollow');
 Astro.response.headers.set('Referrer-Policy', 'no-referrer');
 ---
 
-<BaseLayout room="events" title={result.ok ? `Preview: ${result.event.title}` : 'Preview'} noindex back={{ href: '/events/', label: 'ALL EVENTS' }}>
+<BaseLayout room="events" title={result.ok ? `Preview: ${result.event.title}` : 'Preview'} noindex>
   <meta slot="head" name="referrer" content="no-referrer" />
   {
     result.ok ? (
@@ -44,17 +44,15 @@ Astro.response.headers.set('Referrer-Policy', 'no-referrer');
         </p>
       </EventDetail>
     ) : (
-      <>
-        <div class="preview-error__nav">
-          <SiteNav current="events" />
-        </div>
-        <div class="preview-error">
+      <JournalSpread room="events" leftLabel="Preview">
+        <div slot="left" class="preview-error">
           <p class="preview-mark">
             <span class="glyph" aria-hidden="true">✦</span> Preview
           </p>
           <h1>{ERROR_TEXT[result.reason]}</h1>
         </div>
-      </>
+        <div class="preview-error__page" />
+      </JournalSpread>
     )
   }
 </BaseLayout>
@@ -62,20 +60,28 @@ Astro.response.headers.set('Referrer-Policy', 'no-referrer');
 <style>
   .preview-mark {
     display: inline-block;
-    margin-bottom: var(--space-sm);
-    padding-inline: var(--space-2xs);
-    background: var(--room-invert-bg);
-    color: var(--room-invert-fg);
-    font-size: var(--text-xs);
-    letter-spacing: var(--tracking-wide);
+    justify-self: start;
+    padding: 2px var(--space-xs);
+    background: var(--cobalt);
+    color: var(--paper);
+    font-family: var(--font-mono);
+    font-size: var(--text-cap);
+    letter-spacing: var(--tracking-cap);
     text-transform: uppercase;
   }
 
-  .preview-error__nav {
-    margin-bottom: var(--space-xl);
+  .preview-error {
+    display: grid;
+    gap: var(--space-md);
+    align-content: center;
+    height: 100%;
+    max-width: 36em;
+    padding: var(--space-xl) var(--page-pad-x);
+    font-family: var(--font-serif);
+    font-size: var(--text-lead);
   }
 
-  .preview-error {
-    max-width: 36em;
+  .preview-error__page {
+    min-height: 40vh;
   }
 </style>

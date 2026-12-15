@@ -1,15 +1,67 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
-import Intro from '../components/home/Intro.astro';
-import WorkColumn from '../components/home/WorkColumn.astro';
-import HomeIllustrations from '../components/home/HomeIllustrations.astro';
-import { getWorks } from '../lib/works';
+import JournalSpread from '../components/journal/JournalSpread.astro';
+import JournalCover from '../components/home/JournalCover.astro';
+import FeaturedPlate from '../components/home/FeaturedPlate.astro';
+import WorkArchive from '../components/home/WorkArchive.astro';
+import HomeNotes from '../components/home/HomeNotes.astro';
+import { getFeaturedWorks, getWorks } from '../lib/works';
+import { getPublishedEvents } from '../lib/events';
 
 const works = await getWorks();
+const featured = await getFeaturedWorks();
+const current = (await getPublishedEvents()).filter((event) => event.status !== 'past');
 ---
 
-<BaseLayout room="home" sky={{ seed: 26, count: 40, depth: 4 }}>
-  <HomeIllustrations slot="background" />
-  <Intro />
-  <WorkColumn works={works} />
+<BaseLayout room="home">
+  <JournalSpread room="home" left="cover" leftLabel="Cover">
+    <JournalCover slot="left" works={works} />
+
+    <div class="home">
+      <section class="featured" aria-labelledby="featured-heading">
+        <header class="running-head">
+          <h2 class="cap" id="featured-heading">Selected works</h2>
+          <p class="cap running-head__count">{featured.length} of {works.length}</p>
+        </header>
+        <div class="featured__plates">
+          {featured.map((entry, index) => <FeaturedPlate {...entry} index={index} />)}
+        </div>
+      </section>
+
+      <WorkArchive works={works} />
+
+      <HomeNotes current={current} />
+    </div>
+  </JournalSpread>
 </BaseLayout>
+
+<style>
+  .home {
+    display: grid;
+    gap: var(--space-3xl);
+    padding: var(--page-pad-y) var(--page-pad-x) 0;
+  }
+
+  /* A running head, as at the top of a book page. */
+  .running-head {
+    display: flex;
+    justify-content: space-between;
+    gap: var(--space-md);
+    padding-bottom: var(--space-xs);
+    border-bottom: 1px solid var(--rule);
+    color: var(--ink-soft);
+  }
+
+  .featured__plates {
+    display: grid;
+    gap: var(--space-2xl);
+    padding-top: clamp(56px, 7vw, 110px);
+  }
+
+  /* Pull alternate plates up against the previous caption, like a collage. */
+  @media (min-width: 64em) {
+    .featured__plates > :global(.plate:nth-child(even)) {
+      margin-top: calc(-1 * var(--space-lg));
+    }
+  }
+</style>

@@ -2,24 +2,36 @@
 import type { GetStaticPaths, InferGetStaticPropsType } from 'astro';
 import { Image } from 'astro:assets';
 import BaseLayout from '../../layouts/BaseLayout.astro';
-import SiteNav from '../../components/common/SiteNav.astro';
-import { getWorks, hasDetailPage } from '../../lib/works';
+import JournalSpread from '../../components/journal/JournalSpread.astro';
+import WorkArt from '../../components/works/WorkArt.astro';
+import Doodle from '../../components/journal/Doodle.astro';
+import { getWorks, hasDetailPage, plateLayout, workMeta } from '../../lib/works';
 import { shareImageUrl, sizedImage } from '../../lib/image';
 
 export const getStaticPaths = (async () => {
   const works = (await getWorks()).filter(hasDetailPage);
   return works.map((work, index) => ({
     params: { slug: work.slug },
-    props: { work, next: works[(index + 1) % works.length]! },
+    props: {
+      work,
+      prev: works[(index - 1 + works.length) % works.length]!,
+      next: works[(index + 1) % works.length]!,
+    },
   }));
 }) satisfies GetStaticPaths;
 
 type Props = InferGetStaticPropsType<typeof getStaticPaths>;
 
-const { work, next } = Astro.props;
-/** The work is shown larger than on the home page, but still not big. */
-const DISPLAY_WIDTH = 320;
+const { work, prev, next } = Astro.props;
+const layout = plateLayout(work);
 const shareImage = await shareImageUrl(work.image, Astro.site);
+/** Treatments that already show every frame side by side need no separate second plate. */
+const showsAllFrames = layout === 'identity' || layout === 'sticker';
+const secondFrame = !showsAllFrames ? work.altImage : undefined;
+const neighbours = [
+  { work: prev, label: 'Previous', arrow: '←' },
+  { work: next, label: 'Next', arrow: '→' },
+];
 ---
 
 <BaseLayout
@@ -28,54 +40,320 @@ const shareImage = await shareImageUrl(work.image, Astro.site);
   description={work.description ?? `${work.title}, ${work.year}${work.category ? ` — ${work.category}` : ''}.`}
   image={shareImage}
   type="article"
-  back={{ href: '/', label: 'ALL WORKS' }}
-  sky={{ seed: work.slug.length * 13, count: 16, depth: 1 }}
 >
-  <SiteNav />
+  <JournalSpread room="home" leftLabel={work.title}>
+    <div slot="left" class="work-head">
+      <a class="cap work-head__back" href="/#works">
+        <span class="glyph" aria-hidden="true">←</span> All works
+      </a>
 
-  <article class="work-detail">
-    <figure class="work-detail__figure">
-      <Image {...sizedImage(work.image, DISPLAY_WIDTH)} densities={[1, 2]} alt={work.alt ?? work.title} loading="eager" />
-    </figure>
-    <div class="work-detail__caption">
-      <h1 class="work-detail__title">{work.title}</h1>
-      <p>{work.year}{work.category && <> / {work.category}</>}</p>
-      {work.description && <p class="work-detail__text">{work.description}</p>}
-      <p class="work-detail__next">
-        Next <span class="glyph" aria-hidden="true">→</span> <a href={`/works/${next.slug}/`}>{next.title}</a>
-      </p>
+      <div class="work-head__body">
+        <h1 class="work-head__title">{work.title}</h1>
+        {work.description && <p class="work-head__text">{work.description}</p>}
+      </div>
+
+      <dl class="work-head__facts">
+        <div>
+          <dt class="cap">Year</dt>
+          <dd>{work.year}</dd>
+        </div>
+        {
+          work.category && (
+            <div>
+              <dt class="cap">Category</dt>
+              <dd>{work.category}</dd>
+            </div>
+          )
+        }
+      </dl>
+
+      <Doodle mark="small-flower" size="clamp(64px, 6vw, 96px)" class="work-head__doodle" />
     </div>
-  </article>
+
+    <div class="work-page">
+      <figure class="work-page__plate reveal">
+        <WorkArt work={work} layout={layout} eager sizes="(min-width: 64em) 360px, 80vw" layered={false} />
+        {secondFrame && <figcaption class="cap work-page__frame">1 / 2</figcaption>}
+      </figure>
+
+      {
+        secondFrame && (
+          <figure class="work-page__second reveal" style="--reveal-turn:-2deg">
+            <span class="mount work-page__second-mount">
+              <span class="tape tape--paper" style="--turn:4deg;--tape-w:70px" />
+              <Image {...sizedImage(secondFrame, 360)} widths={[240, 360].filter((w) => w <= secondFrame.width)} sizes="(min-width: 64em) 240px, 60vw" quality={90} alt="" loading="lazy" />
+            </span>
+            <figcaption class="cap work-page__frame">2 / 2</figcaption>
+          </figure>
+        )
+      }
+
+      <nav class="work-page__more" aria-label="More works">
+        {
+          neighbours.map(({ work: other, label, arrow }) => (
+            <a class="neighbour" href={`/works/${other.slug}/`} data-dir={label.toLowerCase()}>
+              <span class="neighbour__thumb">
+                <Image {...sizedImage(other.image, 160)} densities={[1, 2]} quality={90} alt="" loading="lazy" />
+              </span>
+              <span class="neighbour__text">
+                <span class="cap neighbour__label">
+                  {arrow === '←' && <span class="glyph" aria-hidden="true">{arrow} </span>}
+                  {label}
+                  {arrow === '→' && <span class="glyph" aria-hidden="true"> {arrow}</span>}
+                </span>
+                <span class="neighbour__title">{other.title}</span>
+                <span class="cap neighbour__meta">{workMeta(other)}</span>
+              </span>
+            </a>
+          ))
+        }
+      </nav>
+    </div>
+  </JournalSpread>
 </BaseLayout>
 
 <style>
-  .work-detail {
+  /* ── Left page: the caption, set like a plate description in an art book ── */
+  .work-head {
+    position: relative;
+    display: grid;
+    grid-template-rows: auto 1fr auto;
+    gap: var(--space-lg);
+    height: 100%;
+    padding: var(--space-lg) calc(var(--space-md) + var(--safe-right)) var(--space-lg) calc(var(--space-md) + var(--safe-left));
+    overflow: clip;
+  }
+
+  .work-head__back {
+    justify-self: start;
+    display: inline-flex;
+    gap: 0.5em;
+    align-items: center;
+    min-height: var(--tap);
+    color: var(--ink-soft);
+  }
+
+  @media (hover: hover) {
+    .work-head__back:hover {
+      color: var(--cobalt);
+    }
+  }
+
+  .work-head__body {
+    display: grid;
+    gap: var(--space-md);
+    align-content: end;
+  }
+
+  .work-head__title {
+    font-family: var(--font-serif);
+    font-size: var(--text-display);
+    font-weight: 300;
+    line-height: 0.92;
+    letter-spacing: -0.03em;
+    overflow-wrap: anywhere;
+  }
+
+  .work-head__text {
+    max-width: 26rem;
+    font-family: var(--font-serif);
+    font-size: var(--text-lead);
+    font-style: italic;
+    line-height: 1.4;
+  }
+
+  .work-head__facts {
+    display: grid;
+    gap: 2px;
+    max-width: 22rem;
+    padding-top: var(--space-sm);
+    border-top: 1px solid var(--rule);
+    font-family: var(--font-serif);
+    font-size: var(--text-body);
+  }
+
+  .work-head__facts > div {
+    display: grid;
+    grid-template-columns: 6rem 1fr;
+    align-items: baseline;
+    padding-block: 4px;
+  }
+
+  .work-head__facts dt {
+    color: var(--ink-soft);
+  }
+
+  .work-head :global(.work-head__doodle) {
+    position: absolute;
+    right: 12%;
+    bottom: 22%;
+    color: var(--ink);
+    opacity: 0.8;
+    rotate: 12deg;
+  }
+
+  /* ── Right page: the work as a plate, with room around it ── */
+  .work-page {
+    display: grid;
+    justify-items: center;
+    gap: var(--space-2xl);
+    padding: var(--space-2xl) var(--page-pad-x) 0;
+  }
+
+  .work-page__plate {
     display: grid;
     justify-items: center;
     gap: var(--space-md);
-    padding-top: var(--space-xl);
-    text-align: center;
+    width: 100%;
   }
 
-  .work-detail__figure {
-    width: min(100%, 20rem);
+  .work-page__plate :global(.art) {
+    --art-w: 360px;
   }
 
-  .work-detail__caption {
+  .work-page__plate :global(.art[data-layout='identity']),
+  .work-page__plate :global(.art[data-layout='sticker']) {
+    --art-w: 560px;
+  }
+
+  .work-page__plate :global(.art[data-layout='print']) {
+    --art-w: 430px;
+  }
+
+  .work-page__frame {
+    color: var(--ink-soft);
+  }
+
+  .work-page__second {
+    justify-self: end;
     display: grid;
-    gap: var(--space-2xs);
-    max-width: 28em;
+    justify-items: center;
+    gap: var(--space-md);
+    width: min(60%, 260px);
+    margin-right: 6%;
   }
 
-  .work-detail__title {
-    text-transform: uppercase;
+  .work-page__second-mount {
+    position: relative;
+    rotate: 2deg;
   }
 
-  .work-detail__text {
-    margin-top: var(--space-sm);
+  .work-page__second-mount .tape {
+    top: -12px;
+    left: 30%;
   }
 
-  .work-detail__next {
-    margin-top: var(--space-lg);
+  /* ── Previous / next ── */
+  .work-page__more {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-md);
+    width: 100%;
+    padding-top: var(--space-lg);
+    border-top: 1px solid var(--rule);
+  }
+
+  .neighbour {
+    display: grid;
+    grid-template-columns: 72px minmax(0, 1fr);
+    gap: var(--space-sm);
+    align-items: center;
+    padding: var(--space-xs) 0;
+  }
+
+  .neighbour[data-dir='next'] {
+    grid-template-columns: minmax(0, 1fr) 72px;
+    text-align: right;
+  }
+
+  .neighbour[data-dir='next'] .neighbour__thumb {
+    order: 2;
+  }
+
+  .neighbour__thumb {
+    padding: 4px;
+    background: var(--paper-bright);
+    box-shadow: var(--lift-0);
+    rotate: -2deg;
+    transition:
+      rotate var(--dur) var(--ease),
+      translate var(--dur) var(--ease);
+  }
+
+  .neighbour[data-dir='next'] .neighbour__thumb {
+    rotate: 2deg;
+  }
+
+  .neighbour__text {
+    display: grid;
+    gap: 2px;
+  }
+
+  .neighbour__label,
+  .neighbour__meta {
+    color: var(--ink-soft);
+  }
+
+  .neighbour__title {
+    font-family: var(--font-serif);
+    font-size: 1.25rem;
+    line-height: 1.15;
+  }
+
+  @media (hover: hover) {
+    .neighbour:hover .neighbour__thumb {
+      rotate: 0deg;
+      translate: 0 -3px;
+    }
+
+    .neighbour:hover .neighbour__title {
+      color: var(--cobalt);
+    }
+  }
+
+  @media (min-width: 64em) {
+    .work-head {
+      padding: clamp(28px, 5vh, 56px) clamp(28px, 3.4vw, 60px) clamp(28px, 5vh, 56px);
+    }
+
+    /* keep the title clear of the chapter tabs */
+    .work-head__body {
+      padding-right: 72px;
+    }
+
+    .work-page {
+      min-height: 100vh;
+      align-content: start;
+      padding-top: clamp(80px, 14vh, 160px);
+    }
+  }
+
+  @media (max-width: 63.99em) {
+    .work-head {
+      grid-template-rows: auto;
+      gap: var(--space-md);
+      padding-bottom: var(--space-xl);
+    }
+
+    .work-head :global(.work-head__doodle) {
+      top: 18px;
+      bottom: auto;
+      right: var(--space-md);
+      width: 56px !important;
+    }
+
+    .work-page {
+      padding-top: var(--space-xl);
+    }
+  }
+
+  @media (max-width: 35.99em) {
+    .work-page__more {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .work-page__second {
+      width: 62%;
+    }
   }
 </style>

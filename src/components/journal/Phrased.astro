@@ -1,0 +1,21 @@
+---
+/**
+ * Japanese text that only wraps between clauses (after 、 and 。), so a
+ * short display line never leaves "ら。" alone on the next line.
+ * For long body text use CSS `word-break: auto-phrase` instead.
+ */
+type Props = {
+  text: string;
+};
+
+const { text } = Astro.props;
+const phrases = text.split(/(?<=[、。])/).filter(Boolean);
+---
+
+{phrases.map((phrase) => <span class="phrase">{phrase}</span>)}
+
+<style>
+  .phrase {
+    display: inline-block;
+  }
+</style>

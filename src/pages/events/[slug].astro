@@ -26,7 +26,6 @@ const description = event.description ?? `${formatDate(event.startAt)} ${event.t
   description={description}
   image={shareImage}
   type="article"
-  back={{ href: '/events/', label: 'ALL EVENTS' }}
 >
   <EventJsonLd slot="head" event={event} image={shareImage} />
   <EventDetail event={event} />

@@ -1,0 +1,381 @@
+---
+/**
+ * The front cover of the journal (home page, left side): green book cloth,
+ * the name, two of Pami's own works stuck on as stickers, her doodles, and the
+ * concept line on a pasted paper label.
+ */
+import { Image } from 'astro:assets';
+import Doodle from '../journal/Doodle.astro';
+import Phrased from '../journal/Phrased.astro';
+import { profile } from '../../data/profile';
+import type { Work } from '../../types/work';
+import { sizedImage } from '../../lib/image';
+
+type Props = {
+  works: Work[];
+};
+
+const { works } = Astro.props;
+const years = works.map((work) => work.year);
+const span = `${Math.min(...years)} — ${Math.max(...years)}`;
+// The identity mark and the face sticker are the cover stickers.
+const pSticker = works.find((work) => work.slug === 'p-for-pami');
+const faceSticker = works.find((work) => work.slug === 'face-sticker');
+const instagram = profile.links.find((link) => link.label === 'Instagram');
+---
+
+<div class="cover">
+  <p class="cap cover__label enter" style="--enter-delay:60ms">
+    <span>Works</span>
+    <span>{span}</span>
+  </p>
+
+  <div class="cover__title enter" style="--enter-delay:140ms">
+    <h1 class="cover__name">{profile.name}</h1>
+    <p class="cover__name-ja" lang="ja">{profile.nameJa}</p>
+    <p class="cap cover__role">{profile.role} / {profile.location}</p>
+  </div>
+
+  <div class="cover__stickers">
+    {
+      pSticker && (
+        <a class="cover__sticker cover__sticker--p enter" href={`/works/${pSticker.slug}/`} style="--enter-delay:320ms">
+          <Image {...sizedImage(pSticker.image, 180)} densities={[1, 2]} alt="" loading="eager" fetchpriority="high" />
+          <span class="visually-hidden">{pSticker.title}</span>
+        </a>
+      )
+    }
+    {
+      faceSticker && (
+        <a class="cover__sticker cover__sticker--face enter" href={`/works/${faceSticker.slug}/`} style="--enter-delay:420ms">
+          <Image {...sizedImage(faceSticker.image, 120)} densities={[1, 2]} alt="" loading="eager" />
+          <span class="visually-hidden">{faceSticker.title}</span>
+        </a>
+      )
+    }
+    <Doodle mark="sparkle" size="clamp(40px, 4vw, 62px)" class="cover__doodle cover__doodle--sparkle" />
+    <Doodle mark="pixel-star" size="27px" class="cover__doodle cover__doodle--px1" />
+    <Doodle mark="pixel-star" size="18px" class="cover__doodle cover__doodle--px2" />
+    <Doodle mark="pixel-sparkle" size="18px" class="cover__doodle cover__doodle--px3" />
+  </div>
+
+  <div class="cover__concept enter" style="--enter-delay:240ms">
+    <span class="tape" style="--turn:-4deg;--tape-w:88px"></span>
+    <p lang="ja">
+      <span class="cover__concept-lead"><Phrased text={profile.bioJa[0]!} /></span>
+      <span class="cover__concept-body">{profile.bioJa[1]}</span>
+    </p>
+  </div>
+
+  <div class="cover__foot cap">
+    {
+      instagram && (
+        <a class="u-link" href={instagram.href} rel="me noopener">
+          {instagram.label} {instagram.handle}
+          <span class="glyph" aria-hidden="true">↗</span>
+        </a>
+      )
+    }
+    <a class="cover__open" href="#works">
+      Open the journal <span class="glyph" aria-hidden="true">↓</span>
+    </a>
+  </div>
+
+  <Doodle mark="big-star" size="clamp(150px, 15vw, 230px)" class="cover__doodle cover__doodle--big" />
+</div>
+
+<style>
+  .cover {
+    position: relative;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto auto 1fr auto auto;
+    grid-template-areas:
+      'label'
+      'title'
+      'stickers'
+      'concept'
+      'foot';
+    gap: var(--space-md);
+    min-height: calc(100svh - var(--mobile-bar) - var(--safe-top) - 18px);
+    padding: var(--space-lg) calc(var(--space-md) + var(--safe-right)) var(--space-md) calc(var(--space-md) + var(--safe-left));
+    overflow: clip;
+  }
+
+  .cover__label {
+    grid-area: label;
+    display: flex;
+    gap: var(--space-sm);
+    align-items: center;
+    color: var(--yellow);
+  }
+
+  .cover__label span + span::before {
+    content: '';
+    display: inline-block;
+    width: 28px;
+    height: 1px;
+    margin-right: var(--space-sm);
+    vertical-align: middle;
+    background: currentColor;
+  }
+
+  .cover__title {
+    grid-area: title;
+    position: relative;
+    z-index: 2;
+    display: grid;
+    grid-template-columns: auto auto;
+    justify-content: start;
+    align-items: start;
+    column-gap: 0.6rem;
+  }
+
+  .cover__name {
+    font-family: var(--font-serif);
+    font-size: var(--text-cover);
+    font-style: italic;
+    font-weight: 400;
+    line-height: 0.82;
+    letter-spacing: -0.035em;
+    margin-left: -0.04em;
+    padding-bottom: 0.08em;
+  }
+
+  /* パみ set vertically beside the name, as on a Japanese spine. */
+  .cover__name-ja {
+    writing-mode: vertical-rl;
+    font-family: var(--font-mincho);
+    font-size: clamp(1.125rem, 0.9rem + 0.8vw, 1.625rem);
+    letter-spacing: 0.2em;
+    padding-top: 0.4em;
+  }
+
+  .cover__role {
+    grid-column: 1 / -1;
+    margin-top: var(--space-xs);
+    color: var(--yellow);
+  }
+
+  /* ── Stickers ── */
+  .cover__stickers {
+    grid-area: stickers;
+    position: relative;
+    min-height: 190px;
+  }
+
+  .cover__sticker {
+    position: absolute;
+    display: block;
+    padding: 6px;
+    background: var(--paper-bright);
+    border-radius: 14px;
+    box-shadow: var(--lift-1);
+    transition:
+      rotate var(--dur) var(--ease),
+      translate var(--dur) var(--ease),
+      box-shadow var(--dur) var(--ease);
+  }
+
+  .cover__sticker :global(img) {
+    border-radius: 9px;
+  }
+
+  .cover__sticker--p {
+    top: 4px;
+    right: 22%;
+    width: clamp(120px, 12vw, 168px);
+    rotate: -7deg;
+  }
+
+  .cover__sticker--face {
+    top: 44%;
+    right: 6%;
+    width: clamp(82px, 8vw, 112px);
+    rotate: 11deg;
+  }
+
+  @media (hover: hover) {
+    .cover__sticker:hover {
+      translate: 0 -4px;
+      rotate: 0deg;
+      box-shadow: var(--lift-2);
+    }
+  }
+
+  .cover__sticker:focus-visible {
+    outline-color: var(--yellow);
+  }
+
+  .cover :global(.cover__doodle) {
+    position: absolute;
+  }
+
+  .cover :global(.cover__doodle--sparkle) {
+    top: 58%;
+    left: 8%;
+    color: var(--paper);
+    rotate: -10deg;
+  }
+
+  .cover :global(.cover__doodle--px1) {
+    top: 18%;
+    left: 22%;
+    color: var(--yellow);
+  }
+
+  .cover :global(.cover__doodle--px2) {
+    bottom: 6%;
+    right: 40%;
+    color: var(--yellow);
+  }
+
+  .cover :global(.cover__doodle--px3) {
+    top: 2%;
+    right: 4%;
+    color: var(--paper);
+    opacity: 0.8;
+  }
+
+  /* Pami's big hand-drawn star, pressed faintly into the cloth and cut by the edge. */
+  .cover :global(.cover__doodle--big) {
+    right: -48px;
+    bottom: 90px;
+    color: var(--green-deep);
+    opacity: 0.85;
+    rotate: 8deg;
+    z-index: 0;
+  }
+
+  /* ── Concept label ── */
+  .cover__concept {
+    grid-area: concept;
+    position: relative;
+    z-index: 2;
+    justify-self: start;
+    max-width: 23.5rem;
+    padding: 26px 24px 22px;
+    background: var(--paper-bright) var(--tex-grain);
+    color: var(--ink);
+    box-shadow: var(--lift-1);
+    rotate: -1deg;
+  }
+
+  .cover__concept .tape {
+    top: -12px;
+    left: 50%;
+    translate: -50% 0;
+  }
+
+  .cover__concept p {
+    font-family: var(--font-mincho);
+    font-size: 0.9375rem;
+    line-height: var(--leading-ja);
+    letter-spacing: var(--tracking-ja);
+    word-break: auto-phrase;
+  }
+
+  .cover__concept-lead {
+    display: block;
+    margin-bottom: 0.35em;
+    font-size: 1.1875rem;
+    font-weight: 600;
+    line-height: 1.6;
+  }
+
+  .cover__concept-body {
+    display: block;
+  }
+
+
+  .cover__foot {
+    grid-area: foot;
+    position: relative;
+    z-index: 2;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: var(--space-xs) var(--space-md);
+  }
+
+  .cover__foot a {
+    display: inline-flex;
+    align-items: center;
+    min-height: var(--tap);
+  }
+
+  .cover__foot .u-link {
+    background-position: 0 calc(50% + 0.85em);
+  }
+
+  .cover__open {
+    gap: 0.5em;
+    color: var(--yellow);
+  }
+
+  @media (hover: hover) {
+    .cover__foot a:hover {
+      color: var(--yellow);
+    }
+  }
+
+  .cover a:focus-visible {
+    outline-color: var(--yellow);
+  }
+
+  /* ── Desktop: the cover fills the sticky left side ── */
+  @media (min-width: 64em) {
+    .cover {
+      height: 100%;
+      min-height: 0;
+      grid-template-rows: auto auto minmax(0, 1fr) auto auto;
+      gap: clamp(12px, 2.4vh, 28px);
+      padding: clamp(28px, 5vh, 56px) clamp(28px, 3.4vw, 60px) clamp(16px, 3vh, 32px);
+    }
+
+    /* Keep clear of the chapter tabs on the right edge. */
+    .cover__title {
+      margin-top: clamp(8px, 4vh, 48px);
+    }
+
+    .cover__stickers {
+      min-height: 0;
+    }
+
+    .cover__sticker--p {
+      top: 6%;
+      right: 18%;
+    }
+
+    .cover__sticker--face {
+      top: 40%;
+      right: 4%;
+    }
+
+    .cover__concept p {
+      font-size: clamp(0.875rem, 0.6rem + 0.45vw, 1rem);
+    }
+  }
+
+  /* Phones: smaller stickers, cover a little shorter so the first plate peeks in. */
+  @media (max-width: 35.99em) {
+    .cover__stickers {
+      min-height: 170px;
+    }
+
+    .cover__sticker--p {
+      right: 30%;
+      top: 0;
+    }
+
+    .cover__sticker--face {
+      top: 34%;
+      right: 2%;
+    }
+
+    .cover :global(.cover__doodle--big) {
+      right: -70px;
+      bottom: 130px;
+    }
+  }
+</style>

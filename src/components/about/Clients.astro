@@ -1,5 +1,5 @@
 ---
-/** Client names as one run-on, slash-separated block across the full width. */
+/** Client names as one run-on, slash-separated line. Not rendered while the list is empty. */
 type Props = {
   clients: string[];
 };
@@ -8,7 +8,7 @@ const { clients } = Astro.props;
 ---
 
 <section class="clients" aria-labelledby="clients-heading">
-  <h2 id="clients-heading">Client</h2>
+  <h2 class="cap clients__heading" id="clients-heading">Client</h2>
   <ul>
     {clients.map((client) => <li>{client}</li>)}
   </ul>
@@ -16,13 +16,15 @@ const { clients } = Astro.props;
 
 <style>
   .clients {
-    font-size: var(--text-list);
+    display: grid;
+    gap: var(--space-sm);
+    font-family: var(--font-serif);
+    font-size: var(--text-lead);
     line-height: 1.45;
-    text-transform: uppercase;
   }
 
-  .clients h2 {
-    text-transform: none;
+  .clients__heading {
+    color: var(--ink-soft);
   }
 
   .clients li {
@@ -31,5 +33,6 @@ const { clients } = Astro.props;
 
   .clients li + li::before {
     content: ' / ';
+    color: var(--ink-soft);
   }
 </style>

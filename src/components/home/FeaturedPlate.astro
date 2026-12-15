@@ -1,0 +1,260 @@
+---
+/**
+ * One opened-up work at the top of the home page: the work on its paper
+ * (WorkArt), a caption, and sometimes a handwritten aside. Plates alternate
+ * between the left and right of the page.
+ */
+import WorkArt from '../works/WorkArt.astro';
+import type { FeaturedWork } from '../../lib/works';
+import { workHref, workMeta } from '../../lib/works';
+
+type Props = FeaturedWork & {
+  index: number;
+};
+
+const { work, note, layout, index } = Astro.props;
+const side = index % 2 === 0 ? 'left' : 'right';
+const external = Boolean(work.url);
+const titleId = `plate-${work.slug}`;
+const eager = index === 0;
+---
+
+<article class="plate reveal" data-layout={layout} data-side={side} aria-labelledby={titleId} style={`--reveal-turn:${side === 'left' ? -2 : 2}deg`}>
+  <div class="plate__art">
+    <WorkArt work={work} layout={layout} eager={eager} />
+
+    {
+      note && (
+        <p class="plate__note">
+          <span class="hand">{note}</span>
+          <svg class="plate__arrow" viewBox="0 0 64 40" aria-hidden="true" focusable="false">
+            <path d="M4 6c14 2 30 9 40 22" />
+            <path d="M34 27l11 3 1-11" />
+          </svg>
+        </p>
+      )
+    }
+  </div>
+
+  <div class="plate__caption">
+    <p class="cap plate__meta">{workMeta(work)}</p>
+    <h3 class="plate__title" id={titleId}>
+      <a class="plate__link" href={workHref(work)} {...(external ? { rel: 'noopener' } : {})}>
+        {work.title}
+      </a>
+    </h3>
+    {work.description && <p class="plate__text">{work.description}</p>}
+    <p class="cap plate__more" aria-hidden="true">
+      {external ? 'Visit' : 'Look closer'} <span class="glyph">{external ? '↗' : '→'}</span>
+    </p>
+  </div>
+</article>
+
+<style>
+  .plate {
+    position: relative;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-md);
+  }
+
+  /* The title link stretches over the whole plate: art and caption are one target. */
+  .plate__link::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: 4;
+  }
+
+  .plate__link:focus-visible {
+    outline: none;
+  }
+
+  .plate:has(.plate__link:focus-visible) {
+    outline: 2px solid var(--cobalt);
+    outline-offset: 12px;
+  }
+
+  .plate__art {
+    position: relative;
+    justify-self: start;
+    transition: translate var(--dur) var(--ease);
+  }
+
+  @media (hover: hover) {
+    .plate:hover .plate__art {
+      translate: 0 -4px;
+    }
+
+    .plate:hover .plate__title {
+      color: var(--cobalt);
+    }
+
+    .plate:hover .plate__more {
+      color: var(--ink);
+      letter-spacing: 0.14em;
+    }
+  }
+
+  /* ── Caption ── */
+  /* Not positioned: the title link's overlay must size to the whole plate. */
+  .plate__caption {
+    display: grid;
+    gap: var(--space-xs);
+    max-width: 22rem;
+  }
+
+  .plate__meta {
+    color: var(--ink-soft);
+  }
+
+  .plate__title {
+    font-family: var(--font-serif);
+    font-size: var(--text-title);
+    font-weight: 400;
+    line-height: 1.02;
+    letter-spacing: -0.015em;
+    transition: color var(--dur-fast) linear;
+  }
+
+  .plate__text {
+    font-family: var(--font-serif);
+    font-size: var(--text-read);
+    font-style: italic;
+    line-height: 1.45;
+    color: var(--ink);
+  }
+
+  .plate__more {
+    margin-top: var(--space-2xs);
+    color: var(--ink-soft);
+    transition:
+      color var(--dur-fast) linear,
+      letter-spacing var(--dur) var(--ease);
+  }
+
+  /* ── Handwritten aside ── */
+  .plate__note {
+    position: absolute;
+    z-index: 3;
+    display: flex;
+    align-items: flex-start;
+    gap: 2px;
+    top: -34px;
+    right: -18px;
+    rotate: -4deg;
+    pointer-events: none;
+    white-space: nowrap;
+  }
+
+  .plate__arrow {
+    width: 46px;
+    margin-top: 12px;
+    fill: none;
+    stroke: var(--cobalt);
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  /* ── Placement on the page ── */
+  @media (min-width: 36em) {
+    .plate {
+      grid-template-columns: repeat(12, minmax(0, 1fr));
+      align-items: end;
+      gap: var(--space-lg) var(--space-md);
+    }
+
+    .plate[data-side='left'] .plate__art {
+      grid-column: 1 / span 7;
+    }
+
+    .plate[data-side='left'] .plate__caption {
+      grid-column: 8 / -1;
+      padding-bottom: var(--space-md);
+    }
+
+    .plate[data-side='right'] .plate__art {
+      grid-column: 6 / -1;
+      grid-row: 1;
+      justify-self: end;
+    }
+
+    .plate[data-side='right'] .plate__caption {
+      grid-column: 1 / span 5;
+      grid-row: 1;
+      justify-self: end;
+      text-align: right;
+      justify-items: end;
+      padding-bottom: var(--space-md);
+    }
+
+    .plate[data-side='right'] .plate__note {
+      right: auto;
+      left: -34px;
+      rotate: 3deg;
+      flex-direction: row-reverse;
+    }
+
+    .plate[data-side='right'] .plate__arrow {
+      scale: -1 1;
+    }
+
+    /* Wide pieces (identity sheet, sticker sheet) take more of the row. */
+    .plate[data-layout='identity'][data-side='left'] .plate__art,
+    .plate[data-layout='sticker'][data-side='left'] .plate__art {
+      grid-column: 1 / span 8;
+    }
+
+    .plate[data-layout='identity'][data-side='left'] .plate__caption,
+    .plate[data-layout='sticker'][data-side='left'] .plate__caption {
+      grid-column: 9 / -1;
+    }
+
+    .plate[data-layout='identity'][data-side='right'] .plate__art,
+    .plate[data-layout='sticker'][data-side='right'] .plate__art {
+      grid-column: 5 / -1;
+    }
+
+    .plate[data-layout='identity'][data-side='right'] .plate__caption,
+    .plate[data-layout='sticker'][data-side='right'] .plate__caption {
+      grid-column: 1 / span 4;
+    }
+  }
+
+  /* Phones: plates alternate between the margins instead of sitting centred. */
+  @media (max-width: 35.99em) {
+    .plate__art {
+      max-width: 86%;
+    }
+
+    .plate[data-side='right'] .plate__art {
+      justify-self: end;
+    }
+
+    .plate[data-side='right'] .plate__caption {
+      justify-self: end;
+      text-align: right;
+      justify-items: end;
+    }
+
+    .plate[data-layout='identity'] .plate__art,
+    .plate[data-layout='sticker'] .plate__art {
+      max-width: 100%;
+    }
+
+    .plate__note {
+      right: 0;
+      top: -40px;
+    }
+
+    .plate[data-side='right'] .plate__note {
+      right: auto;
+      left: 0;
+    }
+
+    .poster__under {
+      translate: 20px 16px;
+    }
+  }
+</style>

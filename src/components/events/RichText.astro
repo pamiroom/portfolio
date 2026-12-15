@@ -13,8 +13,9 @@ const { html } = Astro.props;
   .rich-text {
     max-width: 38em;
     overflow-wrap: anywhere;
-    font-size: var(--text-md);
-    line-height: var(--leading-loose);
+    font-family: var(--font-serif);
+    font-size: var(--text-read);
+    line-height: 1.7;
   }
 
   .rich-text :global(> * + *) {
@@ -26,10 +27,11 @@ const { html } = Astro.props;
   .rich-text :global(h4),
   .rich-text :global(h5) {
     margin-top: 2em;
-    font-size: var(--text-xs);
-    letter-spacing: var(--tracking-wide);
+    font-family: var(--font-mono);
+    font-size: var(--text-cap);
+    letter-spacing: var(--tracking-cap);
     text-transform: uppercase;
-    color: var(--room-sub);
+    color: var(--ink-soft);
   }
 
   .rich-text :global(ul),
@@ -38,7 +40,15 @@ const { html } = Astro.props;
   }
 
   .rich-text :global(ul) {
-    list-style: '✦ ';
+    list-style: '✦  ';
+  }
+
+  .rich-text :global(li::marker) {
+    color: var(--cobalt);
+  }
+
+  .rich-text :global(a) {
+    background: linear-gradient(currentColor, currentColor) 0 100% / 100% 1px no-repeat;
   }
 
   .rich-text :global(ol) {

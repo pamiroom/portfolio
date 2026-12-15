@@ -1,0 +1,393 @@
+---
+/**
+ * A work with the paper treatment for its kind of object. The work itself is
+ * never cropped, recoloured or distorted; only the paper around it changes:
+ *   poster   → taped to the page, the second colourway underneath
+ *   identity → a specimen sheet on graph paper, every frame side by side
+ *   zine     → a stapled stack of pages
+ *   print    → held on a mat by photo corners
+ *   sticker  → die-cut stickers on their backing sheet
+ *   photo    → an instant-print frame
+ * Used by the home page plates and the work pages. Width: set --art-w on a
+ * parent to override the default size of each treatment.
+ */
+import { Image } from 'astro:assets';
+import type { Work, PlateLayout } from '../../types/work';
+import type { ImageSource } from '../../types/image';
+import { sizedImage } from '../../lib/image';
+
+type Props = {
+  work: Work;
+  layout: PlateLayout;
+  /** First thing on screen: load eagerly with high priority. */
+  eager?: boolean;
+  /** `sizes` attribute for the work image. */
+  sizes?: string;
+  /** Poster: show the second frame as a sheet underneath (off where it gets its own plate). */
+  layered?: boolean;
+};
+
+const { work, layout, eager = false, sizes = '(min-width: 64em) 340px, 72vw', layered = true } = Astro.props;
+/** Work images are small originals (360px); they are shown at most at their own size. */
+const MAX = 360;
+const img = (source: ImageSource, first = false) => ({
+  ...sizedImage(source, MAX),
+  widths: [...new Set([Math.min(240, source.width), Math.min(MAX, source.width)])],
+  sizes,
+  quality: 90,
+  loading: first ? ('eager' as const) : ('lazy' as const),
+});
+const alt = work.alt ?? work.title;
+---
+
+<div class="art" data-layout={layout}>
+  {
+    layout === 'poster' && (
+      <div class="poster">
+        {layered && work.altImage && (
+          <div class="poster__under mount" aria-hidden="true">
+            <Image {...img(work.altImage)} alt="" />
+          </div>
+        )}
+        <div class="poster__sheet mount">
+          <span class="tape" style="--turn:-6deg;--tape-w:96px" />
+          <span class="tape tape--paper poster__tape-b" style="--turn:5deg;--tape-w:64px" />
+          <Image {...img(work.image, eager)} alt={alt} fetchpriority={eager ? 'high' : undefined} />
+        </div>
+      </div>
+    )
+  }
+  {
+    layout === 'identity' && (
+      <div class="identity graph">
+        <span class="identity__crop identity__crop--tl" aria-hidden="true" />
+        <span class="identity__crop identity__crop--br" aria-hidden="true" />
+        <div class="identity__frames">
+          <div class="identity__frame">
+            <Image {...img(work.image, eager)} alt={alt} />
+          </div>
+          {work.altImage && (
+            <div class="identity__frame">
+              <Image {...img(work.altImage)} alt="" />
+            </div>
+          )}
+        </div>
+        <p class="cap identity__spec" aria-hidden="true">
+          {work.title}
+        </p>
+      </div>
+    )
+  }
+  {
+    layout === 'zine' && (
+      <div class="zine">
+        <span class="zine__page zine__page--back" aria-hidden="true" />
+        <span class="zine__page zine__page--mid" aria-hidden="true" />
+        <div class="zine__cover mount">
+          <span class="zine__staple" aria-hidden="true" />
+          <span class="zine__staple zine__staple--2" aria-hidden="true" />
+          <Image {...img(work.image, eager)} alt={alt} />
+        </div>
+      </div>
+    )
+  }
+  {
+    layout === 'print' && (
+      <div class="print">
+        <span class="print__corner print__corner--tl" aria-hidden="true" />
+        <span class="print__corner print__corner--tr" aria-hidden="true" />
+        <span class="print__corner print__corner--bl" aria-hidden="true" />
+        <span class="print__corner print__corner--br" aria-hidden="true" />
+        <Image {...img(work.image, eager)} alt={alt} />
+      </div>
+    )
+  }
+  {
+    layout === 'sticker' && (
+      <div class="sheet">
+        <div class="sheet__sticker">
+          <Image {...img(work.image, eager)} alt={alt} />
+        </div>
+        {work.altImage && (
+          <div class="sheet__sticker sheet__sticker--2">
+            <Image {...img(work.altImage)} alt="" />
+          </div>
+        )}
+        <span class="sheet__slit" aria-hidden="true" />
+      </div>
+    )
+  }
+  {
+    layout === 'photo' && (
+      <div class="instant">
+        <span class="tape" style="--turn:3deg" />
+        <Image {...img(work.image, eager)} alt={alt} />
+      </div>
+    )
+  }
+</div>
+
+<style>
+  .art {
+    position: relative;
+    width: var(--art-w, var(--art-w-default, 340px));
+    max-width: 100%;
+  }
+
+  .art :global(img) {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+
+  /* ── Poster ── */
+  .poster {
+    position: relative;
+  }
+
+  .art[data-layout='poster'] {
+    --art-w-default: 330px;
+  }
+
+  .poster__sheet {
+    position: relative;
+    rotate: -1.4deg;
+  }
+
+  .poster__sheet .tape {
+    top: -13px;
+    left: 18%;
+  }
+
+  .poster__tape-b {
+    bottom: -10px;
+    right: 10%;
+  }
+
+  .poster__under {
+    position: absolute;
+    inset: 0;
+    translate: 34px 26px;
+    rotate: 3.2deg;
+    box-shadow: var(--lift-0);
+  }
+
+  /* ── Identity: specimen sheet on graph paper ── */
+  .art[data-layout='identity'] {
+    --art-w-default: 470px;
+  }
+
+  .identity {
+    position: relative;
+    padding: 34px 30px 22px;
+    box-shadow: var(--lift-1);
+    rotate: 0.6deg;
+  }
+
+  .identity__frames {
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: minmax(0, 1fr);
+    gap: 18px;
+  }
+
+  .identity__frame {
+    box-shadow: 0 0 0 1px rgb(37 36 32 / 0.08);
+  }
+
+  .identity__spec {
+    margin-top: 14px;
+    padding-top: 8px;
+    border-top: 1px solid var(--line-faint);
+    color: var(--cobalt);
+  }
+
+  /* registration crop marks */
+  .identity__crop {
+    position: absolute;
+    width: 14px;
+    height: 14px;
+    border: 0 solid var(--ink);
+  }
+
+  .identity__crop--tl {
+    top: 12px;
+    left: 10px;
+    border-top-width: 1px;
+    border-left-width: 1px;
+  }
+
+  .identity__crop--br {
+    right: 10px;
+    bottom: 10px;
+    border-right-width: 1px;
+    border-bottom-width: 1px;
+  }
+
+  /* ── Zine: a stapled stack ── */
+  .art[data-layout='zine'] {
+    --art-w-default: 320px;
+  }
+
+  .zine {
+    position: relative;
+  }
+
+  .zine__page {
+    position: absolute;
+    inset: 0;
+    background: var(--paper-bright) var(--tex-grain);
+    box-shadow: var(--lift-0);
+  }
+
+  .zine__page--back {
+    rotate: 4deg;
+    translate: 14px 8px;
+  }
+
+  .zine__page--mid {
+    rotate: -2.5deg;
+    translate: -8px 6px;
+    background-color: #f7f2e2;
+  }
+
+  .zine__cover {
+    position: relative;
+    rotate: 0.8deg;
+  }
+
+  .zine__staple {
+    position: absolute;
+    top: 18%;
+    left: 3px;
+    z-index: 2;
+    width: 4px;
+    height: 26px;
+    border-radius: 1px;
+    background: linear-gradient(90deg, #9a988f, #d8d6ce 45%, #8c8a82);
+    box-shadow: 0 1px 1px rgb(0 0 0 / 0.25);
+  }
+
+  .zine__staple--2 {
+    top: auto;
+    bottom: 18%;
+  }
+
+  /* ── Print: on a mat, held by photo corners ── */
+  .art[data-layout='print'] {
+    --art-w-default: 380px;
+  }
+
+  .print {
+    position: relative;
+    padding: clamp(22px, 3vw, 36px);
+    background: var(--paper-bright) var(--tex-grain);
+    box-shadow: var(--lift-1);
+    rotate: -0.6deg;
+  }
+
+  .print__corner {
+    position: absolute;
+    width: 26px;
+    height: 26px;
+    background: var(--ink);
+    opacity: 0.88;
+  }
+
+  .print__corner--tl {
+    top: calc(clamp(22px, 3vw, 36px) - 8px);
+    left: calc(clamp(22px, 3vw, 36px) - 8px);
+    clip-path: polygon(0 0, 100% 0, 0 100%);
+  }
+
+  .print__corner--tr {
+    top: calc(clamp(22px, 3vw, 36px) - 8px);
+    right: calc(clamp(22px, 3vw, 36px) - 8px);
+    clip-path: polygon(0 0, 100% 0, 100% 100%);
+  }
+
+  .print__corner--bl {
+    bottom: calc(clamp(22px, 3vw, 36px) - 8px);
+    left: calc(clamp(22px, 3vw, 36px) - 8px);
+    clip-path: polygon(0 0, 100% 100%, 0 100%);
+  }
+
+  .print__corner--br {
+    bottom: calc(clamp(22px, 3vw, 36px) - 8px);
+    right: calc(clamp(22px, 3vw, 36px) - 8px);
+    clip-path: polygon(100% 0, 100% 100%, 0 100%);
+  }
+
+  /* ── Sticker: on its backing sheet ── */
+  .art[data-layout='sticker'] {
+    --art-w-default: 400px;
+  }
+
+  .sheet {
+    position: relative;
+    display: grid;
+    grid-template-columns: 1.15fr 0.85fr;
+    align-items: start;
+    gap: 22px;
+    padding: 30px 26px 40px;
+    background:
+      radial-gradient(circle at 12px 12px, rgb(37 36 32 / 0.08) 1.2px, transparent 1.6px) 0 0 / 14px 14px,
+      #ecebdf;
+    border-radius: 4px;
+    box-shadow: var(--lift-1);
+    rotate: 1deg;
+  }
+
+  .sheet__sticker {
+    padding: 7px;
+    background: var(--paper-bright);
+    border-radius: 18px;
+    box-shadow: var(--lift-0);
+    rotate: -5deg;
+    transition: rotate var(--dur) var(--ease);
+  }
+
+  .sheet__sticker :global(img) {
+    border-radius: 11px;
+  }
+
+  .sheet__sticker--2 {
+    margin-top: 42%;
+    rotate: 7deg;
+  }
+
+  @media (hover: hover) {
+    .art:hover .sheet__sticker {
+      rotate: -2deg;
+    }
+
+    .art:hover .sheet__sticker--2 {
+      rotate: 3deg;
+    }
+  }
+
+  /* the backing sheet's peel slit */
+  .sheet__slit {
+    position: absolute;
+    right: 26px;
+    bottom: 16px;
+    left: 26px;
+    height: 0;
+    border-top: 1px dashed rgb(37 36 32 / 0.35);
+  }
+
+  /* ── Photograph: instant print ── */
+  .instant {
+    position: relative;
+    padding: 12px 12px 54px;
+    background: var(--paper-bright);
+    box-shadow: var(--lift-1);
+    rotate: 1.5deg;
+  }
+
+  .instant .tape {
+    top: -12px;
+    left: 50%;
+    translate: -50% 0;
+  }
+</style>

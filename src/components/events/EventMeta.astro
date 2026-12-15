@@ -1,6 +1,5 @@
 ---
-/** Event facts as a two-column definition list. Empty fields are skipped. */
-import StatusMark from './StatusMark.astro';
+/** Event facts as a two-column definition list. Empty fields are skipped. (Status is the stamp beside the title.) */
 import type { PamiEvent } from '../../types/event';
 import { formatDate, formatRange } from '../../lib/format';
 
@@ -12,10 +11,6 @@ const { event } = Astro.props;
 ---
 
 <dl class="meta">
-  <div>
-    <dt>Status</dt>
-    <dd><StatusMark status={event.status} /></dd>
-  </div>
   <div>
     <dt>Date</dt>
     <dd>
@@ -79,25 +74,30 @@ const { event } = Astro.props;
 <style>
   .meta {
     display: grid;
-    gap: var(--space-2xs);
-    font-size: var(--text-sm);
+    max-width: 28rem;
+    border-top: 1px solid var(--rule);
   }
 
   .meta > div {
     display: grid;
     grid-template-columns: 6.5rem minmax(0, 1fr);
     gap: var(--space-md);
+    align-items: baseline;
+    padding-block: 7px;
+    border-bottom: 1px solid var(--rule);
   }
 
   dt {
-    color: var(--room-sub);
+    font-family: var(--font-mono);
+    font-size: var(--text-cap);
+    letter-spacing: var(--tracking-cap);
     text-transform: uppercase;
-    letter-spacing: var(--tracking-wide);
-    font-size: var(--text-xs);
-    line-height: inherit;
+    color: var(--ink-soft);
   }
 
   dd {
+    font-family: var(--font-serif);
+    font-size: var(--text-body);
     overflow-wrap: anywhere;
   }
 </style>

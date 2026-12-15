@@ -1,5 +1,8 @@
 ---
-/** Dated text lines: "2025.05：Something at somewhere ⇨ LINK". */
+/**
+ * Dated records written on a sheet of ruled notebook paper, one per line:
+ * 2025.05   handmedecollection @ 川越   ⇨ LINK
+ */
 import type { HistorySection } from '../../types/profile';
 
 type Props = {
@@ -13,26 +16,26 @@ const isExternal = (href: string) => /^https?:\/\//.test(href);
 
 {
   visible.map((section) => (
-    <section class="history">
+    <section class="history ruled reveal" style="--reveal-turn:1.5deg">
+      <span class="history__holes" aria-hidden="true" />
       <h2 class="history__heading">{section.heading}</h2>
-      <ul>
+      <ul class="history__list">
         {section.entries.map((entry) => (
           <li>
-            {entry.date && (
-              <>
-                <span class="history__date">{entry.date}</span>
-                <span aria-hidden="true">：</span>
-              </>
-            )}
-            {entry.text}
-            {entry.link && (
-              <>
-                <span class="glyph history__point" aria-hidden="true">⇨</span>
-                <a href={entry.link.href} {...(isExternal(entry.link.href) ? { rel: 'noopener' } : {})}>
-                  {entry.link.label}
-                </a>
-              </>
-            )}
+            <span class="cap history__date">{entry.date}</span>
+            <span class="history__text">
+              {entry.text}
+              {entry.link && (
+                <>
+                  <span class="glyph history__point" aria-hidden="true">
+                    ⇨
+                  </span>
+                  <a href={entry.link.href} {...(isExternal(entry.link.href) ? { rel: 'noopener' } : {})}>
+                    {entry.link.label}
+                  </a>
+                </>
+              )}
+            </span>
           </li>
         ))}
       </ul>
@@ -42,15 +45,66 @@ const isExternal = (href: string) => /^https?:\/\//.test(href);
 
 <style>
   .history {
-    font-size: var(--text-list);
-    line-height: 1.45;
+    --ruled-gap: 2.5rem;
+    --ruled-offset: 3.75rem;
+    position: relative;
+    padding: 1.15rem 1.5rem 1.6rem 3.25rem;
+    box-shadow: var(--lift-1);
+    rotate: 0.5deg;
+  }
+
+  /* punched holes down the margin */
+  .history__holes {
+    position: absolute;
+    top: 1.5rem;
+    bottom: 1.5rem;
+    left: 0.7rem;
+    width: 12px;
+    background: radial-gradient(circle at 6px 6px, var(--paper) 0 5px, rgb(37 36 32 / 0.18) 5.5px, transparent 6.5px) 0 0 / 12px 4.5rem repeat-y;
+  }
+
+  .history__heading {
+    height: 2.5rem;
+    font-family: var(--font-serif);
+    font-size: var(--text-title);
+    font-style: italic;
+    font-weight: 300;
+    line-height: 2.5rem;
+    margin-bottom: 0.25rem;
+  }
+
+  .history__list li {
+    display: grid;
+    grid-template-columns: 6.5rem minmax(0, 1fr);
+    gap: var(--space-sm);
+    align-items: baseline;
+    min-height: 2.5rem;
+    padding-top: 0.75rem;
   }
 
   .history__date {
-    font-variant-numeric: tabular-nums;
+    color: var(--cobalt);
+  }
+
+  .history__text {
+    font-family: var(--font-serif);
+    font-size: var(--text-read);
+    line-height: 1.75rem;
   }
 
   .history__point {
     margin-inline: 0.4em;
+  }
+
+  @media (max-width: 35.99em) {
+    .history {
+      padding-left: 2.6rem;
+      padding-right: 1rem;
+    }
+
+    .history__list li {
+      grid-template-columns: 4.9rem minmax(0, 1fr);
+      gap: var(--space-xs);
+    }
   }
 </style>

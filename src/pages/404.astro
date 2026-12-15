@@ -1,23 +1,86 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
-import SiteNav from '../components/common/SiteNav.astro';
+import JournalSpread from '../components/journal/JournalSpread.astro';
+import Doodle from '../components/journal/Doodle.astro';
 ---
 
-<BaseLayout room="home" title="Not here" noindex sky={{ seed: 404, count: 24, depth: 1 }}>
-  <SiteNav />
-  <div class="lost">
-    <h1>404 <span class="glyph" aria-hidden="true">✦</span> Nothing in this corner.</h1>
-    <p><a href="/">Back to the room</a></p>
-  </div>
+<BaseLayout room="home" title="Not here" noindex>
+  <JournalSpread room="home" leftLabel="Not found">
+    <div slot="left" class="lost-head">
+      <p class="cap lost-head__code">404</p>
+      <h1 class="lost-head__title">Nothing in this corner.</h1>
+    </div>
+
+    <div class="lost">
+      <div class="lost__note ruled">
+        <span class="tape" style="--turn:-5deg"></span>
+        <Doodle mark="pixel-star" size="22px" class="lost__star" />
+        <p>This page isn’t in the journal.</p>
+        <p><a href="/">Back to the cover</a></p>
+      </div>
+    </div>
+  </JournalSpread>
 </BaseLayout>
 
 <style>
+  .lost-head {
+    display: grid;
+    gap: var(--space-md);
+    align-content: center;
+    height: 100%;
+    min-height: 40vh;
+    padding: var(--space-xl) var(--space-md);
+  }
+
+  .lost-head__code {
+    color: var(--cobalt);
+  }
+
+  .lost-head__title {
+    font-family: var(--font-serif);
+    font-size: var(--text-display);
+    font-style: italic;
+    font-weight: 300;
+    line-height: 0.95;
+    letter-spacing: -0.03em;
+  }
+
   .lost {
     display: grid;
-    gap: var(--space-xs);
-    justify-items: center;
-    padding-top: 30vh;
-    padding-top: 30svh;
-    text-align: center;
+    place-items: center;
+    min-height: 60vh;
+    padding: var(--space-xl) var(--page-pad-x);
+  }
+
+  .lost__note {
+    position: relative;
+    display: grid;
+    gap: var(--space-sm);
+    width: min(100%, 24rem);
+    padding: 40px 28px 32px 3rem;
+    box-shadow: var(--lift-1);
+    rotate: 1.5deg;
+    font-family: var(--font-serif);
+    font-size: var(--text-lead);
+  }
+
+  .lost__note .tape {
+    top: -12px;
+    left: 38%;
+  }
+
+  .lost__note :global(.lost__star) {
+    color: var(--cobalt);
+  }
+
+  @media (min-width: 64em) {
+    .lost-head {
+      padding: var(--space-xl) clamp(28px, 3.4vw, 60px);
+      padding-right: 140px;
+    }
+
+    .lost {
+      min-height: 100vh;
+    }
   }
 </style>

@@ -1,8 +1,9 @@
 ---
 import { Image } from 'astro:assets';
 import BaseLayout from '../layouts/BaseLayout.astro';
-import SiteNav from '../components/common/SiteNav.astro';
-import Bio from '../components/about/Bio.astro';
+import JournalSpread from '../components/journal/JournalSpread.astro';
+import Doodle from '../components/journal/Doodle.astro';
+import Phrased from '../components/journal/Phrased.astro';
 import History from '../components/about/History.astro';
 import Clients from '../components/about/Clients.astro';
 import { profile } from '../data/profile';
@@ -10,57 +11,301 @@ import { profile } from '../data/profile';
 // Sections without data are left out entirely (no empty headings or lists).
 const history = profile.history.filter((section) => section.entries.length > 0);
 const hasClients = profile.clients.length > 0;
+const [leadJa, ...restJa] = profile.bioJa;
+const [leadEn, ...restEn] = profile.bioEn;
 ---
 
 <BaseLayout room="about" title="About" description={profile.bioEn.join(' ')}>
-  <div class="about__nav"><SiteNav current="about" /></div>
-  <Bio />
-  <figure class="about__portrait">
-    <Image
-      src={profile.portrait}
-      alt={profile.portraitAlt}
-      widths={[240, 400, 640, 800]}
-      sizes="(min-width: 100em) 400px, (min-width: 48em) 25vw, 62vw"
-      loading="eager"
-    />
-  </figure>
-  {
-    (history.length > 0 || hasClients) && (
-      <div class="about__records">
-        {history.length > 0 && <History sections={history} />}
-        {hasClients && <Clients clients={profile.clients} />}
+  <JournalSpread room="about" leftLabel="Portrait">
+    <div slot="left" class="portrait-page">
+      <figure class="portrait">
+        <span class="tape" style="--turn:-12deg;--tape-w:86px"></span>
+        <span class="tape portrait__tape-b" style="--turn:10deg;--tape-w:86px"></span>
+        <Image
+          src={profile.portrait}
+          alt={profile.portraitAlt}
+          widths={[320, 480, 640, 900]}
+          sizes="(min-width: 64em) 30vw, 72vw"
+          loading="eager"
+          fetchpriority="high"
+        />
+        <figcaption class="hand portrait__caption" lang="ja">{profile.nameJa}</figcaption>
+      </figure>
+      <Doodle mark="star" size="clamp(56px, 5vw, 84px)" class="portrait-page__doodle" />
+    </div>
+
+    <article class="profile">
+      <header class="profile__head reveal">
+        <p class="cap profile__kicker">Profile</p>
+        <h1 class="profile__name">
+          {profile.name}
+          <span class="profile__name-ja" lang="ja">{profile.nameJa}</span>
+        </h1>
+        <p class="cap profile__role">{profile.role} / {profile.location}</p>
+      </header>
+
+      <div class="profile__text reveal">
+        <div class="profile__ja" lang="ja">
+          <p class="profile__lead">{leadJa && <Phrased text={leadJa} />}</p>
+          {restJa.map((paragraph) => <p>{paragraph}</p>)}
+        </div>
+        <div class="profile__en" lang="en">
+          <p class="profile__lead-en">{leadEn}</p>
+          {restEn.map((paragraph) => <p>{paragraph}</p>)}
+        </div>
       </div>
-    )
-  }
+
+      <aside class="contact-card graph reveal" aria-labelledby="contact-heading" style="--reveal-turn:-2deg">
+        <span class="tape tape--blue" style="--turn:-3deg;--tape-w:70px"></span>
+        <h2 class="cap contact-card__heading" id="contact-heading">Contact</h2>
+        <a class="contact-card__mail" href={`mailto:${profile.email}`}>{profile.email}</a>
+        <ul class="contact-card__links">
+          {
+            profile.links.map((link) => (
+              <li>
+                <span class="cap">{link.label}</span>
+                <a class="u-link" href={link.href} rel="me noopener">
+                  {link.handle ?? link.label}
+                  <span class="glyph" aria-hidden="true">↗</span>
+                </a>
+              </li>
+            ))
+          }
+        </ul>
+      </aside>
+
+      {
+        (history.length > 0 || hasClients) && (
+          <div class="profile__records">
+            {history.length > 0 && <History sections={history} />}
+            {hasClients && <Clients clients={profile.clients} />}
+          </div>
+        )
+      }
+    </article>
+  </JournalSpread>
 </BaseLayout>
 
 <style>
-  .about__nav {
+  /* ── Left page: the portrait, pasted in ── */
+  .portrait-page {
+    position: relative;
+    display: grid;
+    place-items: center;
+    height: 100%;
+    padding: var(--space-xl) var(--space-md) var(--space-lg);
+  }
+
+  .portrait {
+    position: relative;
+    width: min(72%, 420px);
+    padding: 12px 12px 56px;
+    background: var(--paper-bright);
+    box-shadow: var(--lift-2);
+    rotate: -2.5deg;
+  }
+
+  .portrait :global(img) {
+    width: 100%;
+    height: auto;
+  }
+
+  .portrait .tape {
+    top: -10px;
+    left: -24px;
+  }
+
+  .portrait .portrait__tape-b {
+    top: auto;
+    left: auto;
+    right: -26px;
+    bottom: 18px;
+  }
+
+  .portrait__caption {
+    position: absolute;
+    right: 18px;
+    bottom: 12px;
+    color: var(--ink);
+    font-size: 1.75rem;
+  }
+
+  .portrait-page :global(.portrait-page__doodle) {
+    position: absolute;
+    left: 9%;
+    bottom: 12%;
+    color: var(--cobalt);
+    rotate: -14deg;
+  }
+
+  /* ── Right page: a profile feature ── */
+  .profile {
+    display: grid;
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    row-gap: var(--space-2xl);
+    padding: var(--space-xl) var(--page-pad-x) 0;
+  }
+
+  .profile > * {
+    grid-column: 1 / -1;
+  }
+
+  .profile__head {
+    display: grid;
+    gap: var(--space-sm);
+  }
+
+  .profile__kicker {
     margin-bottom: var(--space-md);
   }
 
-  .about__portrait {
-    width: 62vw;
-    margin-top: var(--space-xs);
+  .profile__kicker,
+  .profile__role {
+    color: var(--ink-soft);
   }
 
-  .about__portrait :global(img) {
-    width: 100%;
+  .profile__name {
+    font-family: var(--font-serif);
+    font-size: clamp(4rem, 2rem + 8vw, 10rem);
+    font-style: italic;
+    font-weight: 300;
+    line-height: 0.85;
+    letter-spacing: -0.04em;
   }
 
-  .about__records {
+  .profile__name-ja {
+    display: inline-block;
+    margin-left: 0.2em;
+    font-family: var(--font-mincho);
+    font-size: 0.24em;
+    font-style: normal;
+    letter-spacing: 0.15em;
+    vertical-align: top;
+  }
+
+  .profile__text {
     display: grid;
-    grid-template-columns: minmax(0, 1fr);
-    gap: 1.45em;
-    font-size: var(--text-list);
-    margin-top: var(--space-md);
-    padding-inline-start: 0.5em;
-    color: var(--room-sub);
+    gap: var(--space-xl);
+  }
+
+  .profile__ja {
+    display: grid;
+    gap: 1em;
+    font-family: var(--font-mincho);
+    font-size: var(--text-read);
+    line-height: var(--leading-ja);
+    letter-spacing: var(--tracking-ja);
+    word-break: auto-phrase;
+  }
+
+  .profile__lead {
+    font-size: clamp(1.5rem, 1.1rem + 1.4vw, 2.375rem);
+    line-height: 1.55;
+  }
+
+  .profile__en {
+    display: grid;
+    gap: 0.6em;
+    max-width: 30rem;
+    font-family: var(--font-serif);
+    font-size: var(--text-lead);
+    font-style: italic;
+    line-height: 1.45;
+    color: var(--ink-soft);
+  }
+
+  .profile__lead-en {
+    color: var(--ink);
+  }
+
+  /* An index card on graph paper, taped at an angle. */
+  .contact-card {
+    position: relative;
+    display: grid;
+    gap: var(--space-sm);
+    justify-self: start;
+    width: min(100%, 26rem);
+    padding: 32px 28px 26px;
+    box-shadow: var(--lift-1);
+    rotate: -1.2deg;
+  }
+
+  .contact-card .tape {
+    top: -12px;
+    right: 28px;
+  }
+
+  .contact-card__heading {
+    color: var(--ink-soft);
+  }
+
+  .contact-card__mail {
+    justify-self: start;
+    font-family: var(--font-serif);
+    font-size: clamp(1.25rem, 1rem + 1vw, 1.75rem);
+    line-height: 1.2;
+    overflow-wrap: anywhere;
+    background: linear-gradient(transparent 62%, var(--yellow) 62%, var(--yellow) 92%, transparent 92%);
+    transition: color var(--dur-fast) linear;
+  }
+
+  @media (hover: hover) {
+    .contact-card__mail:hover {
+      color: var(--cobalt);
+    }
+  }
+
+  .contact-card__links li {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 var(--space-md);
+    align-items: baseline;
+  }
+
+  .contact-card__links .cap {
+    min-width: 6rem;
+    color: var(--ink-soft);
+  }
+
+  .contact-card__links a {
+    display: inline-block;
+    padding-block: 8px;
+    background-position: 0 calc(100% - 8px);
+  }
+
+  .profile__records {
+    display: grid;
+    gap: var(--space-xl);
   }
 
   @media (min-width: 48em) {
-    .about__portrait {
-      width: clamp(200px, 25vw, 400px);
+    .profile__text {
+      grid-column: 1 / span 10;
+    }
+
+    .contact-card {
+      grid-column: 6 / -1;
+      justify-self: end;
+    }
+  }
+
+  @media (min-width: 64em) {
+    .portrait-page {
+      padding-right: 96px;
+    }
+
+    .profile {
+      padding-top: clamp(56px, 10vh, 120px);
+    }
+  }
+
+  @media (max-width: 63.99em) {
+    .portrait-page {
+      padding-block: var(--space-lg) var(--space-xl);
+    }
+
+    .portrait {
+      width: min(68%, 340px);
     }
   }
 </style>

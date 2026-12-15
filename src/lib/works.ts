@@ -2,8 +2,8 @@
  * Data access for works. Pages only call these functions, so moving works to
  * a CMS later means changing this file and nothing else.
  */
-import { works } from '../data/works';
-import type { Work } from '../types/work';
+import { featured, works } from '../data/works';
+import type { PlateLayout, Work } from '../types/work';
 
 /** Slugs become URLs: lowercase letters, digits and hyphens only. */
 const SLUG_PATTERN = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
@@ -23,6 +23,45 @@ export async function getWorks(): Promise<Work[]> {
   return validate(works);
 }
 
+export type FeaturedWork = { work: Work; note?: string; layout: PlateLayout };
+
+/** The opening plates. Fails the build if a featured slug has no work. */
+export async function getFeaturedWorks(): Promise<FeaturedWork[]> {
+  const all = await getWorks();
+  return featured.map(({ slug, note }) => {
+    const work = all.find((w) => w.slug === slug);
+    if (!work) throw new Error(`[works] Featured slug "${slug}" is not in src/data/works.ts.`);
+    return { work, note, layout: plateLayout(work) };
+  });
+}
+
+/** Each kind of object gets its own paper treatment; anything else is mounted like a print. */
+const LAYOUT_BY_CATEGORY: Record<string, PlateLayout> = {
+  poster: 'poster',
+  identity: 'identity',
+  type: 'identity',
+  zine: 'zine',
+  sticker: 'sticker',
+  photograph: 'photo',
+};
+
+export function plateLayout(work: Work): PlateLayout {
+  return LAYOUT_BY_CATEGORY[(work.category ?? '').toLowerCase()] ?? 'print';
+}
+
+/** Categories in first-seen order, with how many works each has. */
+export function categoriesOf(list: Work[]): { name: string; id: string; count: number }[] {
+  const counts = new Map<string, number>();
+  for (const work of list) {
+    if (work.category) counts.set(work.category, (counts.get(work.category) ?? 0) + 1);
+  }
+  return [...counts].map(([name, count]) => ({ name, id: categoryId(name), count }));
+}
+
+export function categoryId(name: string): string {
+  return name.toLowerCase().replace(/[^a-z0-9]+/g, '-');
+}
+
 /** Works without an external URL get a detail page. */
 export function hasDetailPage(work: Work): boolean {
   return !work.url;
@@ -30,4 +69,14 @@ export function hasDetailPage(work: Work): boolean {
 
 export function workHref(work: Work): string {
   return work.url ?? `/works/${work.slug}/`;
+}
+
+/** "2026 — Poster" */
+export function workMeta(work: Work): string {
+  return work.category ? `${work.year} — ${work.category}` : String(work.year);
+}
+
+/** Natural shape of a work's image, for layout decisions. */
+export function isPortrait(work: Work): boolean {
+  return work.image.height > work.image.width;
 }

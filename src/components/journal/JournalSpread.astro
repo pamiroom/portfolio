@@ -1,0 +1,188 @@
+---
+/**
+ * An open journal: a left page (or the cloth cover on the home page) that
+ * stays in view, a stitched spine, and a right page that scrolls with the
+ * window. No inner scroll areas, no scroll-jacking: the window scrolls.
+ *
+ * Under 64em the spread closes into a single column (tablet / phone): the left
+ * page comes first, the spine turns into a stitched seam, and the chapter tabs
+ * become a slim sticky bar.
+ *
+ * Slots: "left" (header content), default (main content).
+ */
+import EditorialNavigation from './EditorialNavigation.astro';
+import Colophon from './Colophon.astro';
+import type { RoomId } from '../../config/site';
+
+type Props = {
+  room: RoomId;
+  /** "cover": green book cloth (home). "page": the facing paper page (everything else). */
+  left?: 'cover' | 'page';
+  /** Label of the left header for assistive tech. */
+  leftLabel?: string;
+};
+
+const { room, left = 'page', leftLabel } = Astro.props;
+---
+
+<div class="spread" data-left={left}>
+  <div class="spread__bar">
+    <EditorialNavigation layout="bar" current={room} />
+  </div>
+
+  <header class="spread__left" aria-label={leftLabel}>
+    <div class="spread__sticky">
+      <div class="spread__tabs">
+        <EditorialNavigation layout="tabs" current={room} />
+      </div>
+      <slot name="left" />
+    </div>
+  </header>
+
+  <div class="spread__spine" aria-hidden="true">
+    <span class="spread__thread"></span>
+  </div>
+
+  <main id="main" class="spread__right" tabindex="-1">
+    <slot />
+    <Colophon room={room} />
+  </main>
+</div>
+
+<style>
+  /* ── Single column (phone / tablet) ─────────────────────── */
+  .spread {
+    position: relative;
+  }
+
+  .spread__bar {
+    position: sticky;
+    top: 0;
+    z-index: 20;
+  }
+
+  .spread__tabs {
+    display: none;
+  }
+
+  .spread__left {
+    position: relative;
+    background: var(--desk) var(--tex-grain);
+  }
+
+  .spread[data-left='cover'] .spread__left {
+    background: var(--green) var(--tex-cloth);
+    color: var(--on-green);
+  }
+
+  .spread__sticky {
+    position: relative;
+  }
+
+  /* The spine becomes a seam across the page, sewn in cobalt thread. */
+  .spread__spine {
+    position: relative;
+    height: 18px;
+    background: var(--paper) var(--tex-grain);
+    box-shadow: inset 0 8px 10px -8px rgb(37 36 32 / 0.28);
+  }
+
+  .spread__thread {
+    position: absolute;
+    inset: 8px 0 auto;
+    height: 1.5px;
+    background: repeating-linear-gradient(90deg, var(--cobalt) 0 9px, transparent 9px 16px);
+    opacity: 0.85;
+  }
+
+  .spread[data-left='cover'] .spread__spine {
+    background: var(--green-deep) var(--tex-cloth);
+    box-shadow: inset 0 -6px 8px -6px rgb(0 0 0 / 0.35);
+  }
+
+  .spread[data-left='cover'] .spread__thread {
+    background: repeating-linear-gradient(90deg, var(--yellow) 0 9px, transparent 9px 16px);
+  }
+
+  .spread__right {
+    position: relative;
+    min-width: 0;
+    background: var(--paper) var(--tex-grain);
+    outline: none;
+  }
+
+  /* ── Open spread (desktop) ──────────────────────────────── */
+  @media (min-width: 64em) {
+    .spread {
+      display: grid;
+      grid-template-columns: var(--spread-left) var(--spine) minmax(0, 1fr);
+      min-height: 100vh;
+      min-height: 100dvh;
+    }
+
+    .spread__bar {
+      display: none;
+    }
+
+    .spread__tabs {
+      display: block;
+    }
+
+    .spread__left {
+      z-index: 2;
+    }
+
+    .spread__sticky {
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      height: 100dvh;
+    }
+
+    /* The spine: a strip of cloth (cover) or a fold (pages), sewn down the middle. */
+    .spread__spine {
+      height: auto;
+      background: linear-gradient(90deg, rgb(37 36 32 / 0.1), rgb(37 36 32 / 0) 40%, rgb(37 36 32 / 0.06)), var(--paper);
+      box-shadow: none;
+      z-index: 1;
+    }
+
+    .spread[data-left='cover'] .spread__spine {
+      background:
+        linear-gradient(90deg, rgb(0 0 0 / 0.28), rgb(0 0 0 / 0) 30%, rgb(0 0 0 / 0) 70%, rgb(0 0 0 / 0.18)),
+        var(--green-deep) var(--tex-cloth);
+      box-shadow: none;
+    }
+
+    .spread__thread {
+      inset: 0 auto 0 50%;
+      width: 1.5px;
+      height: auto;
+      translate: -50% 0;
+      background: repeating-linear-gradient(180deg, var(--cobalt) 0 14px, transparent 14px 24px);
+    }
+
+    .spread[data-left='cover'] .spread__thread {
+      background: repeating-linear-gradient(180deg, var(--yellow) 0 14px, transparent 14px 24px);
+    }
+
+    /* The page curves into the gutter: a soft shadow along its inner edge. */
+    .spread__right::before {
+      content: '';
+      position: absolute;
+      inset: 0 auto 0 0;
+      width: 56px;
+      background: linear-gradient(90deg, rgb(37 36 32 / 0.09), rgb(37 36 32 / 0));
+      pointer-events: none;
+    }
+  }
+
+  /* Short desktop windows: let the left page scroll with the rest instead of clipping it. */
+  @media (min-width: 64em) and (max-height: 40em) {
+    .spread__sticky {
+      position: relative;
+      height: auto;
+      min-height: 100vh;
+    }
+  }
+</style>
