@@ -88,7 +88,8 @@ export default defineConfig({
       provider: fontProviders.google(),
       name: 'Zen Old Mincho',
       cssVariable: '--font-zen-old-mincho',
-      weights: [400, 600],
+      // One weight only: every slice adds an inline @font-face to each page.
+      weights: [400],
       fallbacks: ['serif'],
     },
     {

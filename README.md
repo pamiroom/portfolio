@@ -3,13 +3,14 @@
 Pami のポートフォリオサイト。Astro による静的サイトで、**イベント情報だけ microCMS** から取得します。
 Works・プロフィールはリポジトリ内のファイルで管理します。
 
-- `/` — 深いグリーンの部屋。中央の細い列に作品サムネイルが漂う
-- `/about` — ライムの部屋。日英プロフィール・ポートレート・活動履歴
-- `/events`, `/events/[slug]` — 青い部屋。microCMS のイベント
-- `/works/[slug]` — 外部 URL を持たない作品の詳細
+サイト全体が 1 冊の「クリエイティブ・ジャーナル」です。PC では開いた本のように、左ページ（トップでは緑のクロス装の表紙）が画面に留まり、ステッチの綴じ目をはさんだ右ページがふつうにスクロールします。タブレット・スマートフォンでは 1 カラムの ZINE になり、上部に細いナビゲーションバーが付きます。
 
-画面の縦中央に固定された小さなバー（← 戻る / (C) / 次の部屋 →）が共通のフッター兼導線です。
-部屋は `PAMI → ABOUT → EVENTS → PAMI` の順に循環します。
+- `/` — 表紙と、代表作品のプレート、全作品のアーカイブ（種類で絞り込み）、About / Events への導線
+- `/about` — ポートレートと日英プロフィール、連絡先、活動履歴（罫線ノート）
+- `/events`, `/events/[slug]` — microCMS のイベントを掲示板のフライヤーとして表示
+- `/works/[slug]` — 外部 URL を持たない作品の詳細（前後の作品へのリンク付き）
+
+章（Works / About / Events）は左ページの端のインデックスタブで行き来します。各ページの最後の奥付（Colophon）から次の章へ進めます（`Works → About → Events → Works`）。
 
 ### ホスティング構成
 
@@ -206,8 +207,23 @@ import myWork from '../assets/works/my-work.png';
 | `url`         |      | 外部ページへ直接リンク（詳細ページは作られない） |
 | `description` |      | 詳細ページの説明文 |
 
-配列の並び順が、トップページの表示順です。
+配列の並び順が、トップページのアーカイブの表示順です。
 将来 CMS 化する場合は `src/lib/works.ts` の中身だけを差し替えれば、ページ側は変更不要です。
+
+### 代表作品（トップの大きなプレート）
+
+`src/data/works.ts` の `featured` に slug を並べます（上から順に表示）。台紙の表現は作品の `category` で自動的に決まります。
+
+| category | 表現 |
+| -------- | ---- |
+| Poster | テープで貼ったポスター。`altImage` があれば下に 2 枚目の刷りを重ねる |
+| Identity / Type | 方眼紙の仕様書。`altImage` があれば 2 コマを並べる |
+| Zine | ホチキス留めの紙の束 |
+| Sticker | 台紙に貼ったダイカットステッカー（`altImage` も並べる） |
+| Photograph | インスタントプリント |
+| それ以外 | フォトコーナーで留めたマット（Print の扱い） |
+
+`note` を付けると、プレートの横に手書きの注記が入ります。**作品データにある事実だけ**を書いてください（例: `'two colourways'`）。
 
 ## プロフィールの変更
 
@@ -217,10 +233,13 @@ import myWork from '../assets/works/my-work.png';
 
 ## デザインの調整
 
-- 色・文字サイズ・余白・アニメーション時間: `src/styles/tokens.css`
-- 書体: `--font-sans` を差し替えるだけで全体に反映（Web フォントを使う場合は `BaseLayout.astro` で読み込み）
-- 部屋ごとの色は `[data-room='…']` ブロック。ブラウザのテーマ色は `BaseLayout.astro` の `THEME_COLOR`
-- 星の配置: `Sky` の `seed` を変えると別の（ただし毎回同じ）配置になる
+- 色・文字サイズ・余白・紙の影・アニメーション時間: `src/styles/tokens.css`（デザイントークン）
+- 書体の役割: `tokens.css` の `--font-serif`（欧文セリフ: Newsreader）、`--font-mincho`（明朝: Zen Old Mincho）、`--font-sans`（ゴシック: システム）、`--font-mono`（キャプション: IBM Plex Mono）、`--font-hand`（手書きの注記: Nanum Pen Script）
+- Web フォントは `astro.config.mjs` の `fonts`（Astro Fonts API）でビルド時に取得してセルフホストします（すべて SIL Open Font License）。明朝は Google の unicode-range 分割で、ページで使う文字の分だけが読み込まれます。ウェイトを増やすと各ページの HTML が大きくなるので注意してください
+- 紙・布の質感: `src/assets/paper/grain.svg`, `cloth.svg`（SVG フィルターで作ったオリジナル素材）
+- 紙もの（テープ・罫線紙・方眼紙・マウント）の共通クラス: `src/styles/global.css` の `.tape` / `.ruled` / `.graph` / `.mount`
+- 章ごとのタブの色（Works 緑・About 黄・Events 青）は `EditorialNavigation.astro`。ブラウザのテーマ色は `BaseLayout.astro` の `THEME_COLOR`
+- Pami の手描きイラスト（`src/assets/material/`）とピクセルの星は `Doodle` コンポーネントで配置します
 
 ---
 
@@ -228,27 +247,31 @@ import myWork from '../assets/works/my-work.png';
 
 ```
 src/
-  assets/            画像（works / profile / events のモック）
+  assets/            画像（works / profile / events のモック）、material（Pami の手描き）、paper（紙・布の質感）
   components/
-    common/          Seo, SiteNav, RoomBar（中央固定バー）, Sky（ピクセル星）, PixelArrow
-    home/            Intro, WorkColumn, WorkThumb
-    about/           Bio, History, Clients
-    events/          EventDetail（公開ページとプレビューで共有）, EventList, EventMeta, StatusMark, RichText, EventJsonLd
-  config/site.ts     サイト名・タイムゾーン・部屋の順番
-  data/              works.ts / profile.ts / events.ts（モック）
+    journal/         JournalSpread（左ページ＋綴じ目＋右ページ）, EditorialNavigation（タブ / モバイルバー）,
+                     Colophon（奥付）, Doodle（手描き・ピクセルの装飾）, Phrased（和文の文節改行）
+    home/            JournalCover（表紙）, FeaturedPlate, WorkArchive（絞り込み付きアーカイブ）, HomeNotes
+    works/           WorkArt（作品の種類ごとの台紙表現。トップと作品ページで共有）
+    about/           History, Clients
+    events/          EventDetail（公開ページとプレビューで共有）, EventBoard, EventFlyer, EventMeta, StatusMark, RichText, EventJsonLd
+    common/          Seo
+  config/site.ts     サイト名・タイムゾーン・章（タブ）の順番
+  data/              works.ts（全作品と featured）/ profile.ts / events.ts（モック）
   layouts/BaseLayout.astro
   lib/               microcms.ts, events.ts, works.ts, sanitize.ts, format.ts, image.ts
   pages/             index, about, events/, works/, 404, robots.txt
                      preview/events/[contentId].astro（Cloudflare 上でだけ動くプレビュー）
   worker.ts          プレビュー Worker の入口（静的ファイル配信、noindex、末尾スラッシュ）
-  styles/            tokens.css, global.css
+  styles/            tokens.css（デザイントークン）, global.css（リセット・リンク・紙もの・モーション）
   types/             event.ts, work.ts, profile.ts, image.ts
 scripts/xserver/     本番デプロイ用の検査スクリプト（成果物の監査・配置先の検査・smoke test）
 .github/workflows/   deploy-xserver.yml（GitHub Actions → XServer）
 ```
 
-- クライアント JS は **0**。hover やラベル、GIF 風の切り替え、星の瞬き、パララックス（CSS scroll-driven animations）、ページ遷移（ネイティブ View Transitions）はすべて CSS で実装しています。非対応のブラウザでは静止した状態で表示されます。
+- クライアント JS は **0** です。作品の絞り込みはラジオボタンと CSS の `:has()`、スクロールでの表示演出は CSS scroll-driven animations、ページ遷移はネイティブ View Transitions です。非対応のブラウザや JS 無効でも、すべての内容がそのまま表示されます。
 - `prefers-reduced-motion` のときは、すべてのアニメーションと遷移を止めます。
+- `<html data-room="…">` は本番の smoke test（`scripts/xserver/smoke.sh`）が確認する目印です。消さないでください。
 - URL は末尾スラッシュ付き（`/about/`）に統一しています（`trailingSlash: 'always'`）。内部リンクを追加するときも `/` で終えてください。
 - SEO は title / description / canonical / OGP / Twitter card / sitemap / robots.txt に対応しています。イベント詳細には schema.org/Event の JSON-LD も入れています。
 
