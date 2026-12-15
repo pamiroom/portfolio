@@ -53,13 +53,14 @@ const current = (await getPublishedEvents()).filter((event) => event.status !== 
   }
 
   .featured__plates {
+    container: plates / inline-size;
     display: grid;
     gap: var(--space-2xl);
     padding-top: clamp(56px, 7vw, 110px);
   }
 
   /* Pull alternate plates up against the previous caption, like a collage. */
-  @media (min-width: 64em) {
+  @container plates (min-width: 38rem) {
     .featured__plates > :global(.plate:nth-child(even)) {
       margin-top: calc(-1 * var(--space-lg));
     }

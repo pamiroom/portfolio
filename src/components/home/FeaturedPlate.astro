@@ -5,6 +5,7 @@
  * between the left and right of the page.
  */
 import WorkArt from '../works/WorkArt.astro';
+import Doodle from '../journal/Doodle.astro';
 import type { FeaturedWork } from '../../lib/works';
 import { workHref, workMeta } from '../../lib/works';
 
@@ -17,9 +18,23 @@ const side = index % 2 === 0 ? 'left' : 'right';
 const external = Boolean(work.url);
 const titleId = `plate-${work.slug}`;
 const eager = index === 0;
+/**
+ * Pami's own doodles, scattered in the empty corner of each plate (the
+ * home page has carried her drawings in its margins since before the redesign).
+ */
+const DOODLES = [
+  { mark: 'small-flower', size: 'clamp(64px, 6vw, 104px)', turn: 8 },
+  { mark: 'sparkle', size: 'clamp(44px, 4vw, 70px)', turn: -10 },
+  { mark: 'flower', size: 'clamp(80px, 8vw, 132px)', turn: 14 },
+  { mark: 'star', size: 'clamp(52px, 4.6vw, 80px)', turn: -6 },
+  { mark: 'big-star', size: 'clamp(90px, 9vw, 150px)', turn: 6 },
+] as const;
+const doodle = DOODLES[index % DOODLES.length]!;
 ---
 
 <article class="plate reveal" data-layout={layout} data-side={side} aria-labelledby={titleId} style={`--reveal-turn:${side === 'left' ? -2 : 2}deg`}>
+  <Doodle mark={doodle.mark} size={doodle.size} class="plate__doodle" style={`rotate:${doodle.turn}deg`} />
+
   <div class="plate__art">
     <WorkArt work={work} layout={layout} eager={eager} />
 
@@ -78,7 +93,22 @@ const eager = index === 0;
   .plate__art {
     position: relative;
     justify-self: start;
+    min-width: 0;
+    max-width: 100%;
     transition: translate var(--dur) var(--ease);
+  }
+
+  .plate :global(.plate__doodle) {
+    position: absolute;
+    top: -4%;
+    right: 6%;
+    color: var(--ink);
+    opacity: 0.82;
+  }
+
+  .plate[data-side='right'] :global(.plate__doodle) {
+    right: auto;
+    left: 4%;
   }
 
   @media (hover: hover) {
@@ -97,8 +127,10 @@ const eager = index === 0;
   }
 
   /* ── Caption ── */
-  /* Not positioned: the title link's overlay must size to the whole plate. */
+  /* Not positioned (the title link's overlay must size to the whole plate),
+     but raised above the paper pieces, which are positioned. */
   .plate__caption {
+    z-index: 2;
     display: grid;
     gap: var(--space-xs);
     max-width: 22rem;
@@ -157,8 +189,8 @@ const eager = index === 0;
     stroke-linejoin: round;
   }
 
-  /* ── Placement on the page ── */
-  @media (min-width: 36em) {
+  /* ── Placement on the page: side by side once the page is wide enough (see .featured__plates) ── */
+  @container plates (min-width: 38rem) {
     .plate {
       grid-template-columns: repeat(12, minmax(0, 1fr));
       align-items: end;
@@ -222,8 +254,8 @@ const eager = index === 0;
     }
   }
 
-  /* Phones: plates alternate between the margins instead of sitting centred. */
-  @media (max-width: 35.99em) {
+  /* Narrow pages: plates stack and alternate between the margins. */
+  @container plates (max-width: 37.99rem) {
     .plate__art {
       max-width: 86%;
     }
@@ -253,8 +285,14 @@ const eager = index === 0;
       left: 0;
     }
 
-    .poster__under {
-      translate: 20px 16px;
+    .plate :global(.plate__doodle) {
+      top: auto;
+      bottom: 0;
+      width: 56px !important;
+    }
+
+    .plate:nth-child(odd) :global(.plate__doodle) {
+      display: none;
     }
   }
 </style>

@@ -323,6 +323,43 @@ const instagram = profile.links.find((link) => link.label === 'Instagram');
     outline-color: var(--yellow);
   }
 
+  /* ── Tablet: a landscape cover, stickers beside the name ── */
+  @media (min-width: 36em) and (max-width: 63.99em) {
+    .cover {
+      grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
+      grid-template-rows: auto auto 1fr auto;
+      grid-template-areas:
+        'label stickers'
+        'title stickers'
+        'concept stickers'
+        'foot foot';
+      gap: var(--space-lg) var(--space-md);
+      min-height: min(calc(100svh - var(--mobile-bar) - var(--safe-top) - 18px), 44rem);
+      padding: var(--space-xl) var(--space-xl) var(--space-md);
+    }
+
+    .cover__concept {
+      align-self: end;
+    }
+
+    .cover__sticker--p {
+      top: 12%;
+      right: 30%;
+      width: 168px;
+    }
+
+    .cover__sticker--face {
+      top: 46%;
+      right: 4%;
+      width: 116px;
+    }
+
+    .cover :global(.cover__doodle--big) {
+      right: -40px;
+      bottom: 70px;
+    }
+  }
+
   /* ── Desktop: the cover fills the sticky left side ── */
   @media (min-width: 64em) {
     .cover {
