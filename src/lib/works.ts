@@ -62,6 +62,20 @@ export function categoryId(name: string): string {
   return name.toLowerCase().replace(/[^a-z0-9]+/g, '-');
 }
 
+export type Related = { by: 'category' | 'year' | 'both'; works: Work[] };
+
+/**
+ * Up to three other works to show beside a work: the same category first,
+ * topped up with works from the same year.
+ */
+export function relatedWorks(work: Work, all: Work[], limit = 3): Related {
+  const others = all.filter((w) => w.slug !== work.slug);
+  const sameKind = work.category ? others.filter((w) => w.category === work.category).slice(0, limit) : [];
+  const sameYear = others.filter((w) => w.year === work.year && !sameKind.includes(w)).slice(0, limit - sameKind.length);
+  const by = sameKind.length === 0 ? 'year' : sameYear.length === 0 ? 'category' : 'both';
+  return { by, works: [...sameKind, ...sameYear] };
+}
+
 /** Works without an external URL get a detail page. */
 export function hasDetailPage(work: Work): boolean {
   return !work.url;

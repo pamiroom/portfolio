@@ -22,7 +22,7 @@ type Props = {
 const { event } = Astro.props;
 ---
 
-<JournalSpread room="events" leftLabel={event.title}>
+<JournalSpread room="events" leftLabel={event.title} runningHead={{ chapter: 'Events', detail: formatDate(event.startAt) }}>
   <div slot="left" class="event-head">
     <a class="cap event-head__back" href="/events/">
       <span class="glyph" aria-hidden="true">←</span> All events
@@ -135,12 +135,9 @@ const { event } = Astro.props;
       padding: clamp(28px, 5vh, 56px) clamp(28px, 3.4vw, 60px);
     }
 
-    .event-head__body {
-      padding-right: 72px;
-    }
 
     .event-page {
-      padding-top: clamp(64px, 12vh, 140px);
+      padding-top: var(--space-xl);
     }
   }
 

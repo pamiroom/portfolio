@@ -5,9 +5,10 @@
  * window. No scroll-jacking: the window scrolls. The left page only scrolls on
  * its own when its content is taller than the window (short laptop screens).
  *
- * Under 64em the spread closes into a single column (tablet / phone): the left
- * page comes first, the spine turns into a stitched seam, and the chapter tabs
- * become a slim sticky bar.
+ * The chapter tabs stick out of the fore-edge (the outer edge of the right
+ * page), like the index tabs of a planner. Under 64em the spread closes into a
+ * single column (tablet / phone): the left page comes first, the spine turns
+ * into a stitched seam, and the tabs become a slim sticky bar.
  *
  * The whole spread is <main>: the left page carries the page title (h1) and,
  * on event pages, the facts, so it belongs to the main content.
@@ -24,9 +25,14 @@ type Props = {
   left?: 'cover' | 'page';
   /** Label of the left page for assistive tech. */
   leftLabel?: string;
+  /**
+   * The running head across the top of the right page, as in a printed book:
+   * the chapter on the left, where you are in it on the right.
+   */
+  runningHead?: { chapter: string; detail?: string };
 };
 
-const { room, left = 'page', leftLabel } = Astro.props;
+const { room, left = 'page', leftLabel, runningHead } = Astro.props;
 ---
 
 <div class="spread" data-left={left}>
@@ -34,12 +40,13 @@ const { room, left = 'page', leftLabel } = Astro.props;
     <EditorialNavigation layout="bar" current={room} />
   </div>
 
+  <div class="spread__tabs">
+    <EditorialNavigation layout="tabs" current={room} />
+  </div>
+
   <main id="main" class="spread__main" tabindex="-1">
     <header class="spread__left" aria-label={leftLabel}>
       <div class="spread__sticky">
-        <div class="spread__tabs">
-          <EditorialNavigation layout="tabs" current={room} />
-        </div>
         <div class="spread__scroll">
           <slot name="left" />
         </div>
@@ -51,6 +58,14 @@ const { room, left = 'page', leftLabel } = Astro.props;
     </div>
 
     <div class="spread__right">
+      {
+        runningHead && (
+          <p class="running-head cap" aria-hidden="true">
+            <span>{runningHead.chapter}</span>
+            {runningHead.detail && <span>{runningHead.detail}</span>}
+          </p>
+        )
+      }
       <slot />
       <Colophon room={room} />
     </div>
@@ -122,6 +137,24 @@ const { room, left = 'page', leftLabel } = Astro.props;
     background: var(--paper) var(--tex-grain);
   }
 
+  /* A running head: same rule, same type, on every chapter's right page. */
+  .running-head {
+    display: flex;
+    justify-content: space-between;
+    gap: var(--space-md);
+    margin: 0 var(--page-pad-x);
+    padding: var(--page-pad-y) 0 var(--space-xs);
+    border-bottom: 1px solid var(--rule);
+    color: var(--ink-soft);
+  }
+
+  /* Phones: the sticky bar already says which chapter this is. */
+  @media (max-width: 35.99em) {
+    .running-head {
+      display: none;
+    }
+  }
+
   /* ── Open spread (desktop) ──────────────────────────────── */
   @media (min-width: 64em) {
     .spread__main {
@@ -139,8 +172,24 @@ const { room, left = 'page', leftLabel } = Astro.props;
       display: block;
     }
 
-    .spread__left {
-      z-index: 2;
+    /* Leave room on the fore-edge for the tabs. */
+    .spread__right {
+      --page-pad-x: clamp(76px, 5.5vw, 104px);
+    }
+
+    /* The left page also sinks into the fold. */
+    .spread__left::after {
+      content: '';
+      position: absolute;
+      inset: 0 0 0 auto;
+      width: 64px;
+      background: linear-gradient(270deg, rgb(37 36 32 / 0.1), rgb(37 36 32 / 0));
+      pointer-events: none;
+    }
+
+    .spread[data-left='cover'] .spread__left::after {
+      width: 28px;
+      background: linear-gradient(270deg, rgb(0 0 0 / 0.22), rgb(0 0 0 / 0));
     }
 
     .spread__sticky {
@@ -169,10 +218,13 @@ const { room, left = 'page', leftLabel } = Astro.props;
       min-height: 100%;
     }
 
-    /* The spine: a strip of cloth (cover) or a fold (pages), sewn down the middle. */
+    /* The spine: a strip of cloth (cover) or the fold between two pages, where
+       the paper dips into shadow and the thread shows at each sewing station. */
     .spread__spine {
       height: auto;
-      background: linear-gradient(90deg, rgb(37 36 32 / 0.1), rgb(37 36 32 / 0) 40%, rgb(37 36 32 / 0.06)), var(--paper);
+      background:
+        linear-gradient(90deg, rgb(37 36 32 / 0.13), rgb(37 36 32 / 0.2) 50%, rgb(37 36 32 / 0.11)),
+        linear-gradient(90deg, var(--desk) 50%, var(--paper) 50%);
       box-shadow: none;
       z-index: 1;
     }
@@ -185,15 +237,20 @@ const { room, left = 'page', leftLabel } = Astro.props;
     }
 
     .spread__thread {
+      --station: var(--cobalt);
       inset: 0 auto 0 50%;
-      width: 1.5px;
+      width: 2px;
       height: auto;
       translate: -50% 0;
-      background: repeating-linear-gradient(180deg, var(--cobalt) 0 14px, transparent 14px 24px);
+      opacity: 1;
+      /* saddle stitch: a run of thread at each station, a hole either end */
+      background:
+        repeating-linear-gradient(180deg, transparent 0 84px, var(--station) 84px 120px, transparent 120px 180px),
+        repeating-linear-gradient(180deg, transparent 0 82px, rgb(37 36 32 / 0.55) 82px 84px, transparent 84px 120px, rgb(37 36 32 / 0.55) 120px 122px, transparent 122px 180px);
     }
 
     .spread[data-left='cover'] .spread__thread {
-      background: repeating-linear-gradient(180deg, var(--yellow) 0 14px, transparent 14px 24px);
+      --station: var(--yellow);
     }
 
     /* The page curves into the gutter: a soft shadow along its inner edge. */

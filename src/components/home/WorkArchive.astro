@@ -39,6 +39,23 @@ const RHYTHM = [
   { span: 5, drop: 44, turn: -1 },
 ];
 
+/**
+ * The archive sits on its own large sheet, torn along the top and bottom.
+ * The edge is generated once at build time from a fixed seed (same every build).
+ */
+function tornEdge(seed: number) {
+  let a = seed;
+  const rand = () => ((a = (a * 16807) % 2147483647) - 1) / 2147483646;
+  const top: string[] = [];
+  const bottom: string[] = [];
+  for (let x = 0; x <= 100; x += 2.5) {
+    top.push(`${x}% ${(2 + rand() * 9).toFixed(1)}px`);
+    bottom.unshift(`${x}% calc(100% - ${(2 + rand() * 9).toFixed(1)}px)`);
+  }
+  return `polygon(${[...top, ...bottom].join(',')})`;
+}
+const sheetEdge = tornEdge(24);
+
 // One rule per category: when its radio is checked, hide every other category.
 const filterCss = categories
   .map(
@@ -47,7 +64,7 @@ const filterCss = categories
   .join('');
 ---
 
-<section class="archive" id="works" aria-labelledby="archive-heading">
+<section class="archive" id="works" aria-labelledby="archive-heading" style={`--torn:${sheetEdge}`}>
   <header class="archive__head">
     <h2 class="archive__title" id="archive-heading">All works</h2>
     <p class="cap archive__total">
@@ -124,7 +141,11 @@ const filterCss = categories
 <style is:inline set:html={filterCss}></style>
 
 <style>
+  /* A large sheet of a different stock: the archive reads as its own chapter. */
   .archive {
+    position: relative;
+    isolation: isolate;
+    padding: var(--space-2xl) calc(var(--page-pad-x) * 0.6) var(--space-xl);
     container: archive / inline-size;
     scroll-margin-top: calc(var(--mobile-bar) + var(--safe-top) + 12px);
   }
@@ -133,6 +154,18 @@ const filterCss = categories
     .archive {
       scroll-margin-top: var(--space-lg);
     }
+  }
+
+  .archive::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background:
+      repeating-linear-gradient(90deg, rgb(37 37 217 / 0.05) 0 1px, transparent 1px 24px),
+      repeating-linear-gradient(180deg, rgb(37 37 217 / 0.05) 0 1px, transparent 1px 24px),
+      var(--desk) var(--tex-grain);
+    clip-path: var(--torn);
   }
 
   .archive__head {

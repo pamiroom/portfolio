@@ -13,7 +13,7 @@ const past = events.filter((event) => event.status === 'past');
 ---
 
 <BaseLayout room="events" title="Events" description="Events, exhibitions, and other activities by Pami.">
-  <JournalSpread room="events" leftLabel="Events">
+  <JournalSpread room="events" leftLabel="Events" runningHead={{ chapter: 'Events', detail: `${current.length} on the calendar, ${past.length} in the archive` }}>
     <div slot="left" class="events-head">
       <div class="events-head__title-block">
         <h1 class="events-head__title">Events</h1>
@@ -137,8 +137,8 @@ const past = events.filter((event) => event.status === 'past');
 
   .events-head :global(.events-head__doodle) {
     position: absolute;
-    top: 16%;
-    right: 14%;
+    top: 8%;
+    right: 8%;
     color: var(--ink);
     opacity: 0.85;
     rotate: -8deg;
@@ -190,12 +190,9 @@ const past = events.filter((event) => event.status === 'past');
       padding: clamp(28px, 5vh, 56px) clamp(28px, 3.4vw, 60px);
     }
 
-    .events-head__title-block {
-      padding-right: 96px;
-    }
 
     .events-page {
-      padding-top: clamp(56px, 10vh, 120px);
+      padding-top: var(--space-xl);
     }
   }
 

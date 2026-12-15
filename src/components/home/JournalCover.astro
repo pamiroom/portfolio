@@ -21,6 +21,8 @@ const span = `${Math.min(...years)} — ${Math.max(...years)}`;
 // The identity mark and the face sticker are the cover stickers.
 const pSticker = works.find((work) => work.slug === 'p-for-pami');
 const faceSticker = works.find((work) => work.slug === 'face-sticker');
+// …and the first numbered night's poster is taped in behind the label.
+const poster = works.find((work) => work.slug === 'pami-night-01');
 const instagram = profile.links.find((link) => link.label === 'Instagram');
 ---
 
@@ -50,6 +52,15 @@ const instagram = profile.links.find((link) => link.label === 'Instagram');
         <a class="cover__sticker cover__sticker--face enter" href={`/works/${faceSticker.slug}/`} style="--enter-delay:420ms">
           <Image {...sizedImage(faceSticker.image, 120)} densities={[1, 2]} alt="" loading="eager" />
           <span class="visually-hidden">{faceSticker.title}</span>
+        </a>
+      )
+    }
+    {
+      poster && (
+        <a class="cover__poster enter" href={`/works/${poster.slug}/`} style="--enter-delay:200ms">
+          <span class="tape tape--paper" style="--turn:4deg;--tape-w:58px" />
+          <Image {...sizedImage(poster.image, 180)} densities={[1, 2]} alt="" loading="eager" />
+          <span class="visually-hidden">{poster.title}</span>
         </a>
       )
     }
@@ -203,8 +214,38 @@ const instagram = profile.links.find((link) => link.label === 'Instagram');
     }
   }
 
-  .cover__sticker:focus-visible {
+  .cover__sticker:focus-visible,
+  .cover__poster:focus-visible {
     outline-color: var(--yellow);
+  }
+
+  /* A poster taped in at an angle, half behind the concept label. */
+  .cover__poster {
+    position: absolute;
+    right: 8%;
+    bottom: -8px;
+    z-index: 1;
+    display: block;
+    width: clamp(104px, 9vw, 150px);
+    padding: 5px;
+    background: var(--paper-bright);
+    box-shadow: var(--lift-1);
+    rotate: 6deg;
+    transition:
+      rotate var(--dur) var(--ease),
+      translate var(--dur) var(--ease);
+  }
+
+  .cover__poster .tape {
+    top: -11px;
+    left: 30%;
+  }
+
+  @media (hover: hover) {
+    .cover__poster:hover {
+      rotate: 2deg;
+      translate: 0 -4px;
+    }
   }
 
   .cover :global(.cover__doodle) {
@@ -386,22 +427,72 @@ const instagram = profile.links.find((link) => link.label === 'Instagram');
       margin-top: clamp(8px, 4vh, 48px);
     }
 
+    /* The cluster sits in the right half, from beside the name down to the label. */
     .cover__stickers {
+      /* out of the grid, so the whole cover is its containing block */
+      grid-area: auto;
+      position: absolute;
+      inset: 31% 5% 23% 46%;
       min-height: 0;
     }
 
     .cover__sticker--p {
-      top: 6%;
-      right: 18%;
+      top: -4%;
+      right: 12%;
+      width: clamp(150px, 13vw, 214px);
+      rotate: -6deg;
     }
 
     .cover__sticker--face {
       top: 40%;
-      right: 4%;
+      right: auto;
+      left: 4%;
+      width: clamp(96px, 8.4vw, 138px);
+      rotate: 10deg;
+    }
+
+    .cover__poster {
+      right: -1%;
+      bottom: -12%;
+    }
+
+    .cover__concept {
+      max-width: 21.5rem;
+    }
+
+    .cover :global(.cover__doodle--sparkle) {
+      top: 70%;
+      left: -60%;
+    }
+
+    .cover :global(.cover__doodle--px1) {
+      top: 2%;
+      left: -6%;
+    }
+
+    .cover :global(.cover__doodle--px2) {
+      bottom: 30%;
+      right: 46%;
     }
 
     .cover__concept p {
       font-size: clamp(0.875rem, 0.6rem + 0.45vw, 1rem);
+    }
+  }
+
+  /* Narrow desktops: a smaller cluster, and no poster behind the label. */
+  @media (min-width: 64em) and (max-width: 79.99em) {
+    .cover__stickers {
+      inset: 31% 4% 30% 46%;
+    }
+
+    .cover__sticker--face {
+      width: 84px;
+      top: 46%;
+    }
+
+    .cover__poster {
+      display: none;
     }
   }
 
@@ -430,6 +521,10 @@ const instagram = profile.links.find((link) => link.label === 'Instagram');
     .cover :global(.cover__doodle--big) {
       right: -70px;
       bottom: 130px;
+    }
+
+    .cover__poster {
+      display: none;
     }
   }
 </style>

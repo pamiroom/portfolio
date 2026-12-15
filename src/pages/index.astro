@@ -11,18 +11,17 @@ import { getPublishedEvents } from '../lib/events';
 const works = await getWorks();
 const featured = await getFeaturedWorks();
 const current = (await getPublishedEvents()).filter((event) => event.status !== 'past');
+const years = works.map((work) => work.year);
+const span = `${Math.min(...years)}–${Math.max(...years)}`;
 ---
 
 <BaseLayout room="home">
-  <JournalSpread room="home" left="cover" leftLabel="Cover">
+  <JournalSpread room="home" left="cover" leftLabel="Cover" runningHead={{ chapter: 'Works', detail: `${works.length} works, ${span}` }}>
     <JournalCover slot="left" works={works} />
 
     <div class="home">
       <section class="featured" id="selected" aria-labelledby="featured-heading">
-        <header class="running-head">
-          <h2 class="cap" id="featured-heading">Selected works</h2>
-          <p class="cap running-head__count">{featured.length} of {works.length}</p>
-        </header>
+        <h2 class="cap featured__heading" id="featured-heading">Selected works <span>{featured.length} of {works.length}</span></h2>
         <div class="featured__plates">
           {featured.map((entry, index) => <FeaturedPlate {...entry} index={index} />)}
         </div>
@@ -39,16 +38,25 @@ const current = (await getPublishedEvents()).filter((event) => event.status !== 
   .home {
     display: grid;
     gap: var(--space-3xl);
-    padding: var(--page-pad-y) var(--page-pad-x) 0;
+    padding: var(--space-lg) 0 0;
   }
 
-  /* A running head, as at the top of a book page. */
-  .running-head {
+  .home > :global(*) {
+    margin-inline: var(--page-pad-x);
+  }
+
+  /* The archive sheet runs wider than the text measure, like a pasted-in spread. */
+  .home > :global(.archive) {
+    margin-inline: calc(var(--page-pad-x) * 0.4);
+  }
+
+  .featured__heading {
     display: flex;
-    justify-content: space-between;
-    gap: var(--space-md);
-    padding-bottom: var(--space-xs);
-    border-bottom: 1px solid var(--rule);
+    gap: var(--space-sm);
+    color: var(--cobalt);
+  }
+
+  .featured__heading span {
     color: var(--ink-soft);
   }
 

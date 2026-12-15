@@ -16,7 +16,7 @@ const [leadEn, ...restEn] = profile.bioEn;
 ---
 
 <BaseLayout room="about" title="About" description={profile.bioEn.join(' ')}>
-  <JournalSpread room="about" leftLabel="Portrait">
+  <JournalSpread room="about" leftLabel="Portrait" runningHead={{ chapter: 'About', detail: `${profile.name} — ${profile.role} / ${profile.location}` }}>
     <div slot="left" class="portrait-page">
       <figure class="portrait">
         <span class="tape" style="--turn:-12deg;--tape-w:86px"></span>
@@ -36,7 +36,6 @@ const [leadEn, ...restEn] = profile.bioEn;
 
     <article class="profile">
       <header class="profile__head reveal">
-        <p class="cap profile__kicker">Profile</p>
         <h1 class="profile__name">
           {profile.name}{' '}<span class="profile__name-ja" lang="ja">{profile.nameJa}</span>
         </h1>
@@ -154,11 +153,6 @@ const [leadEn, ...restEn] = profile.bioEn;
     gap: var(--space-sm);
   }
 
-  .profile__kicker {
-    margin-bottom: var(--space-md);
-  }
-
-  .profile__kicker,
   .profile__role {
     color: var(--ink-soft);
   }
@@ -289,12 +283,9 @@ const [leadEn, ...restEn] = profile.bioEn;
   }
 
   @media (min-width: 64em) {
-    .portrait-page {
-      padding-right: 96px;
-    }
 
     .profile {
-      padding-top: clamp(56px, 10vh, 120px);
+      padding-top: var(--space-2xl);
     }
   }
 

@@ -1,7 +1,7 @@
 ---
 /**
  * The journal's chapters as navigation.
- *  - "tabs": index tabs sticking out of the left page's edge (desktop).
+ *  - "tabs": index tabs sticking out of the fore-edge of the book (desktop).
  *  - "bar":  a slim sticky bar with a stitched hem (tablet / phone).
  * Each tab keeps its section's colour from the old site: green, yellow, blue.
  * The current chapter's tab is pulled out a little further.
@@ -70,54 +70,54 @@ const path = Astro.url.pathname;
     --tab-ink: var(--on-green);
   }
 
-  /* ── Tabs (desktop) ─────────────────────────────────────── */
+  /* ── Tabs (desktop): out of the fore-edge, like a planner's index ── */
   .chapters--tabs {
-    position: absolute;
-    top: clamp(28px, 9vh, 96px);
-    right: calc(-1 * var(--spine) - 14px);
-    z-index: 5;
+    position: fixed;
+    top: clamp(40px, 12vh, 120px);
+    right: 0;
+    z-index: 30;
   }
 
   .chapters--tabs .chapters__list {
     display: grid;
-    gap: 6px;
+    gap: 4px;
     justify-items: end;
   }
 
   .chapters--tabs .chapters__tab {
-    justify-content: flex-start;
-    width: 104px;
-    min-height: 40px;
-    padding: 0 14px;
+    justify-content: center;
+    width: 46px;
+    min-height: 104px;
+    padding: 14px 0 14px 4px;
+    writing-mode: vertical-rl;
+    letter-spacing: 0.16em;
     background: var(--tab) var(--tex-grain);
     color: var(--tab-ink);
-    border-radius: 0 3px 3px 0;
-    box-shadow: var(--lift-0);
-    translate: 0 0;
+    border-radius: 4px 0 0 4px;
+    box-shadow:
+      -1px 0 0 rgb(37 36 32 / 0.08),
+      -4px 2px 8px -4px rgb(37 36 32 / 0.35);
+    /* Tucked in: only the part past the page edge shows. */
+    translate: 12px 0;
     transition:
       translate var(--dur) var(--ease),
       box-shadow var(--dur) var(--ease);
   }
 
-  /* The open chapter sticks out further, like a tab pulled to mark the page. */
+  /* The open chapter is pulled out further, like a tab marking the page. */
   .chapters--tabs .chapters__tab[data-current] {
-    translate: 14px 0;
-    box-shadow: var(--lift-1);
+    translate: 0 0;
   }
 
   @media (hover: hover) {
-    .chapters--tabs .chapters__tab:hover {
-      translate: 10px 0;
-    }
-
-    .chapters--tabs .chapters__tab[data-current]:hover {
-      translate: 16px 0;
+    .chapters--tabs .chapters__tab:not([data-current]):hover {
+      translate: 4px 0;
     }
   }
 
   .chapters--tabs .chapters__tab:focus-visible {
-    translate: 14px 0;
-    outline-offset: 2px;
+    translate: 0 0;
+    outline-offset: -4px;
   }
 
   /* ── Bar (tablet / phone) ───────────────────────────────── */

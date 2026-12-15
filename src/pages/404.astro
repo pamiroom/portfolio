@@ -5,7 +5,7 @@ import Doodle from '../components/journal/Doodle.astro';
 ---
 
 <BaseLayout room="home" title="Not here" noindex>
-  <JournalSpread room="home" leftLabel="Not found">
+  <JournalSpread room="home" leftLabel="Not found" runningHead={{ chapter: 'Not found' }}>
     <div slot="left" class="lost-head">
       <p class="cap lost-head__code">404</p>
       <h1 class="lost-head__title">Nothing in this corner.</h1>
@@ -75,7 +75,6 @@ import Doodle from '../components/journal/Doodle.astro';
   @media (min-width: 64em) {
     .lost-head {
       padding: var(--space-xl) clamp(28px, 3.4vw, 60px);
-      padding-right: 140px;
     }
 
     .lost {
