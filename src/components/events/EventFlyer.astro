@@ -20,9 +20,11 @@ type Props = {
   eager?: boolean;
   /** Only the pinned paper: no link, caption or stamp (the event page itself). */
   bare?: boolean;
+  /** Also show the event's short description under the title. */
+  lead?: boolean;
 };
 
-const { event, size = 'large', headingLevel = 3, turn = -1.5, eager = false, bare = false } = Astro.props;
+const { event, size = 'large', headingLevel = 3, turn = -1.5, eager = false, bare = false, lead = false } = Astro.props;
 const Heading = `h${headingLevel}` as const;
 const place = event.venue ?? event.address;
 const visualWidths = event.image ? [320, 480, 640].filter((w) => w <= event.image!.width) : [];
@@ -65,6 +67,7 @@ const visualWidths = event.image ? [320, 480, 640].filter((w) => w <= event.imag
             </a>
           </Heading>
           {place && <p class="cap flyer__place">{place}</p>}
+          {lead && event.description && <p class="flyer__lead">{event.description}</p>}
         </div>
         <div class="flyer__stamp">
           <StatusMark status={event.status} />
@@ -219,6 +222,15 @@ const visualWidths = event.image ? [320, 480, 640].filter((w) => w <= event.imag
 
   .flyer__place {
     color: var(--ink-soft);
+  }
+
+  .flyer__lead {
+    max-width: 22rem;
+    margin-top: var(--space-xs);
+    font-family: var(--font-serif);
+    font-size: var(--text-read);
+    font-style: italic;
+    line-height: 1.45;
   }
 
   .flyer__stamp {

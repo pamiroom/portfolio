@@ -1,8 +1,8 @@
 ---
 /**
  * The front cover of the journal (home page, left side): green book cloth,
- * the name, two of Pami's own works stuck on as stickers, her doodles, and the
- * concept line on a pasted paper label.
+ * the name, Pami's own works stuck on as stickers (the p mark, Wink) and taped
+ * in (Star Index), her doodles, and the concept line on a pasted paper label.
  */
 import { Image } from 'astro:assets';
 import Doodle from '../journal/Doodle.astro';
@@ -20,9 +20,11 @@ const years = works.map((work) => work.year);
 const span = `${Math.min(...years)} — ${Math.max(...years)}`;
 // The identity mark and the face sticker are the cover stickers.
 const pSticker = works.find((work) => work.slug === 'p-for-pami');
-const faceSticker = works.find((work) => work.slug === 'face-sticker');
-// …and the first numbered night's poster is taped in behind the label.
-const poster = works.find((work) => work.slug === 'pami-night-01');
+// The identity mark plus two works that are not among the featured plates,
+// so the cover does not repeat what the first pages show.
+const faceSticker = works.find((work) => work.slug === 'wink');
+// …and the star print is taped in behind the label.
+const poster = works.find((work) => work.slug === 'star-index');
 const instagram = profile.links.find((link) => link.label === 'Instagram');
 ---
 
@@ -312,7 +314,7 @@ const instagram = profile.links.find((link) => link.label === 'Instagram');
     font-family: var(--font-mincho);
     font-size: 0.9375rem;
     line-height: var(--leading-ja);
-    letter-spacing: var(--tracking-ja);
+    letter-spacing: 0.05em;
     word-break: auto-phrase;
   }
 
@@ -321,7 +323,7 @@ const instagram = profile.links.find((link) => link.label === 'Instagram');
     margin-bottom: 0.35em;
     font-size: 1.25rem;
     line-height: 1.6;
-    letter-spacing: 0.1em;
+    letter-spacing: 0.06em;
   }
 
   .cover__concept-body {
@@ -480,15 +482,19 @@ const instagram = profile.links.find((link) => link.label === 'Instagram');
     }
   }
 
-  /* Narrow desktops: a smaller cluster, and no poster behind the label. */
-  @media (min-width: 64em) and (max-width: 79.99em) {
+  /* Narrow desktops (up to 1366px): a smaller cluster, and no print behind the label. */
+  @media (min-width: 64em) and (max-width: 85.4em) {
     .cover__stickers {
       inset: 31% 4% 30% 46%;
     }
 
+    .cover__sticker--p {
+      width: clamp(130px, 11vw, 160px);
+    }
+
     .cover__sticker--face {
-      width: 84px;
-      top: 46%;
+      width: clamp(80px, 7vw, 100px);
+      top: 52%;
     }
 
     .cover__poster {

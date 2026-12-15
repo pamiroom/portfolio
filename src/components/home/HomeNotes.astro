@@ -250,9 +250,9 @@ const instagram = profile.links.find((link) => link.label === 'Instagram');
 
   .sticky-note__handle {
     font-family: var(--font-serif);
-    font-size: var(--text-title);
+    font-size: clamp(1.5rem, 1.2rem + 1vw, 2rem);
     line-height: 1.1;
-    overflow-wrap: anywhere;
+    white-space: nowrap;
   }
 
   @media (hover: hover) {

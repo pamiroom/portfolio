@@ -148,8 +148,8 @@ const { room, left = 'page', leftLabel, runningHead } = Astro.props;
     color: var(--ink-soft);
   }
 
-  /* Phones: the sticky bar already says which chapter this is. */
-  @media (max-width: 35.99em) {
+  /* Single column: the sticky bar already says which chapter this is. */
+  @media (max-width: 63.99em) {
     .running-head {
       display: none;
     }

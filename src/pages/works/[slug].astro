@@ -32,6 +32,11 @@ const showsAllFrames = layout === 'identity' || layout === 'sticker';
 const secondFrame = !showsAllFrames ? work.altImage : undefined;
 /** One of Pami's doodles per kind of work, so the pages don't look stamped out. */
 const DOODLE = { poster: 'sparkle', identity: 'star', zine: 'small-flower', print: 'flower', sticker: 'star', photo: 'sparkle' } as const;
+/** "Poster" → "posters" for the related heading; uncountable kinds stay as they are. */
+const UNCOUNTABLE = new Set(['identity', 'type', 'photography']);
+const kind = (work.category ?? 'work').toLowerCase();
+const plural = UNCOUNTABLE.has(kind) ? kind : `${kind}s`;
+const capitalise = (text: string) => text.charAt(0).toUpperCase() + text.slice(1);
 const neighbours = [
   { work: prev, label: 'Previous', arrow: '←' },
   { work: next, label: 'Next', arrow: '→' },
@@ -71,6 +76,27 @@ const neighbours = [
         }
       </dl>
 
+      <nav class="work-page__more work-page__more--left" aria-label="Previous and next works">
+        {
+          neighbours.map(({ work: other, label, arrow }) => (
+            <a class="neighbour" href={`/works/${other.slug}/`} data-dir={label.toLowerCase()}>
+              <span class="neighbour__thumb">
+                <Image {...sizedImage(other.image, 160)} densities={[1, 2]} quality={90} alt="" loading="lazy" />
+              </span>
+              <span class="neighbour__text">
+                <span class="cap neighbour__label">
+                  {arrow === '←' && <span class="glyph" aria-hidden="true">{arrow} </span>}
+                  {label}
+                  {arrow === '→' && <span class="glyph" aria-hidden="true"> {arrow}</span>}
+                </span>
+                <span class="neighbour__title">{other.title}</span>
+                <span class="cap neighbour__meta">{workMeta(other)}</span>
+              </span>
+            </a>
+          ))
+        }
+      </nav>
+
       <Doodle mark={DOODLE[layout]} size="clamp(56px, 5.5vw, 92px)" class="work-head__doodle" />
     </div>
 
@@ -99,9 +125,7 @@ const neighbours = [
           <section class="related reveal" aria-labelledby="related-heading" style="--reveal-turn:1deg">
             <h2 class="related__heading" id="related-heading">
               {
-                { category: `More ${work.category}`, year: `Also from ${work.year}`, both: `More ${work.category}, and from ${work.year}` }[
-                  related.by
-                ]
+                { category: `More ${plural}`, year: `Also from ${work.year}`, both: `${capitalise(plural)}, and more from ${work.year}` }[related.by]
               }
             </h2>
             <ul class="related__list">
@@ -121,7 +145,7 @@ const neighbours = [
         )
       }
 
-      <nav class="work-page__more" aria-label="More works">
+      <nav class="work-page__more work-page__more--page" aria-label="Previous and next works">
         {
           neighbours.map(({ work: other, label, arrow }) => (
             <a class="neighbour" href={`/works/${other.slug}/`} data-dir={label.toLowerCase()}>
@@ -150,7 +174,7 @@ const neighbours = [
   .work-head {
     position: relative;
     display: grid;
-    grid-template-rows: auto 1fr auto;
+    grid-template-rows: auto 1fr auto auto;
     gap: var(--space-lg);
     min-height: 100%;
     padding: var(--space-lg) calc(var(--space-md) + var(--safe-right)) var(--space-lg) calc(var(--space-md) + var(--safe-left));
@@ -439,7 +463,22 @@ const neighbours = [
     }
   }
 
+  /* Previous / next sit on the left page with the open spread, under the page otherwise. */
+  .work-page__more--left {
+    display: none;
+  }
+
   @media (min-width: 64em) {
+    .work-page__more--left {
+      display: grid;
+      padding-top: var(--space-md);
+      border-top: 1px solid var(--rule);
+    }
+
+    .work-page__more--page {
+      display: none;
+    }
+
     .work-head {
       padding: clamp(28px, 5vh, 56px) clamp(28px, 3.4vw, 60px) clamp(28px, 5vh, 56px);
     }
