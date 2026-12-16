@@ -210,4 +210,70 @@ const path = Astro.url.pathname;
       left: 5px;
     }
   }
+
+  /* ── D: the bar as a planner's index tabs (tablet / phone) ──
+     No stitched hem: the bar is a strip of the desk above the book, and the
+     chapters are coloured index tabs standing up from the book's top edge,
+     the open chapter's pulled up further. The link is the whole 44 px tall
+     tap area; the tab is drawn inside it. */
+  :global(.spread[data-board='endpaper']) .chapters--bar {
+    align-items: flex-end;
+    background: var(--desk) var(--tex-grain);
+    box-shadow:
+      0 1px 0 rgb(37 36 32 / 0.06),
+      0 7px 10px -9px rgb(37 36 32 / 0.38);
+  }
+
+  :global(.spread[data-board='endpaper']) .chapters__home {
+    align-self: center;
+  }
+
+  :global(.spread[data-board='endpaper']) .chapters--bar .chapters__list {
+    align-items: flex-end;
+    gap: 3px;
+  }
+
+  :global(.spread[data-board='endpaper']) .chapters--bar .chapters__tab {
+    isolation: isolate;
+    align-items: flex-end;
+    padding: 0 11px 9px;
+    color: var(--tab-ink);
+  }
+
+  :global(.spread[data-board='endpaper']) .chapters--bar .chapters__tab::before {
+    position: absolute;
+    inset: auto 0 0;
+    z-index: -1;
+    width: auto;
+    height: 30px;
+    margin: 0;
+    border-radius: 5px 5px 0 0;
+    background: var(--tab) var(--tex-grain);
+    box-shadow:
+      inset 0 1px 0 rgb(255 255 255 / 0.18),
+      0 -1px 3px -1px rgb(37 36 32 / 0.25);
+    transition: height var(--dur) var(--ease);
+  }
+
+  :global(.spread[data-board='endpaper']) .chapters--bar .chapters__tab[data-current]::before {
+    height: 36px;
+  }
+
+  :global(.spread[data-board='endpaper']) .chapters--bar .chapters__tab[data-current] {
+    padding-bottom: 12px;
+  }
+
+  :global(.spread[data-board='endpaper']) .chapters--bar .chapters__tab[data-current]::after {
+    content: none;
+  }
+
+  @media (max-width: 22.5em) {
+    :global(.spread[data-board='endpaper']) .chapters--bar .chapters__tab {
+      padding: 0 7px 9px;
+    }
+
+    :global(.spread[data-board='endpaper']) .chapters--bar .chapters__tab::before {
+      display: block;
+    }
+  }
 </style>

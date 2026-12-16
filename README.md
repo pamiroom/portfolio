@@ -3,7 +3,7 @@
 Pami のポートフォリオサイト。Astro による静的サイトで、**イベント情報だけ microCMS** から取得します。
 Works・プロフィールはリポジトリ内のファイルで管理します。
 
-サイト全体が 1 冊の「クリエイティブ・ジャーナル」です。PC では開いた本のように、左ページ（トップでは緑のクロス装の表紙）が画面に留まり、ステッチの綴じ目をはさんだ右ページがふつうにスクロールします。タブレット・スマートフォンでは 1 カラムの ZINE になり、上部に細いナビゲーションバーが付きます。
+サイト全体が 1 冊の「クリエイティブ・ジャーナル」です。PC では開いた本のように、左ページ（トップでは緑のクロス装の表紙）が画面に留まり、黄色い糸で手縫いした綴じ目をはさんだ右ページがふつうにスクロールします。タブレット・スマートフォンでは 1 カラムの ZINE になり、上部に細いナビゲーションバーが付きます。
 
 - `/` — 表紙と、代表作品のプレート、全作品のアーカイブ（種類で絞り込み）、About / Events への導線
 - `/about` — ポートレートと日英プロフィール、連絡先、活動履歴（罫線ノート）
@@ -236,7 +236,12 @@ import myWork from '../assets/works/my-work.png';
 - 色・文字サイズ・余白・紙の影・アニメーション時間: `src/styles/tokens.css`（デザイントークン）
 - 書体の役割: `tokens.css` の `--font-serif`（欧文セリフ: Newsreader）、`--font-mincho`（明朝: Zen Old Mincho）、`--font-sans`（ゴシック: システム）、`--font-mono`（キャプション: IBM Plex Mono）、`--font-hand`（手書きの注記: Nanum Pen Script）
 - Web フォントは `astro.config.mjs` の `fonts`（Astro Fonts API）でビルド時に取得してセルフホストします（すべて SIL Open Font License）。明朝は Google の unicode-range 分割で、ページで使う文字の分だけが読み込まれます。ウェイトを増やすと各ページの HTML が大きくなるので注意してください
-- 紙・布の質感: `src/assets/paper/grain.svg`, `cloth.svg`（SVG フィルターで作ったオリジナル素材）
+- 紙の質感: `src/assets/paper/grain.svg`（SVG フィルターで作ったオリジナル素材）
+- 表紙のクロス（布）: `src/assets/cloth/bookcloth-green.webp`。写真から起こした麻のブッククロス「Fabric 030」（ambientCG、CC0 1.0: 商用利用・加工可、クレジット不要）のカラーマップを、`tools/textures/bookcloth.py` で Pami のグリーン（平均 `--green`）に染め直した継ぎ目のないタイルです。作り直すときは `python3 tools/textures/bookcloth.py`（numpy・Pillow・cwebp が必要。元画像は SHA-256 を確認してダウンロードします）。色ムラ（`mottle.svg`）と縁の擦れ（`wear.svg`）を重ねています。Created using Fabric 030 from ambientCG.com, licensed under CC0 1.0 Universal
+- 本の構造: `src/components/journal/JournalSpread.astro`。机の上に置いたクロス装の本（角の丸み・ボードの縁・机への影）に、ひと回り小さい紙の束（小口の紙の重なり）が載っています
+- スクロール（PC）: 本そのものは動きません。左の表紙（または左ページ）、綴じ目（`Binding.astro`）、右ページを囲む本の縁（`.spread__frame`: 天・小口・地の布と紙の重なり）は、どれも同じ矩形に固定された sticky のレイヤーで、右ページの紙と作品だけがウィンドウの通常のスクロールで縁の下を移動します（JavaScript なし、独立したスクロールバーなし）。スマートフォン・タブレットは 1 カラムのまま
+- 綴じ: `src/components/journal/Binding.astro`。くすんだ黄色の木綿糸 1 本で縫った 4 案（`coptic` コプティック／`blanket` ブランケットステッチ／`kagari` 糸かがり／`endpaper` D 案: 緑の見返し＋手縫い）を描けます（選択は `src/lib/binding.ts`）。既定は `blanket`。ビルド時に `PAMI_BINDING=coptic npm run build` のように切り替えられます。糸の撚りは CSS、輪や結び目は固定サイズの SVG、毛羽は `src/assets/binding/fibre.svg`
+- D 案（`PAMI_BINDING=endpaper`、最終調整のベース）: トップの左ページを表紙の内側として描きます。表紙板に緑の見返し紙（`#347324`）を貼り、その周りに一段深い緑のブッククロス（`#254B23`、`src/assets/cloth/bookcloth-deep.webp`。同じ CC0 写真を `tools/textures/bookcloth.py` で染め直したもの）が折り返しとして見えます。中央は表紙板の縁・継ぎ目の溝・綴じ目へ湾曲する紙面。糸はくすんだマスタードイエローの木綿糸で、表紙板の背側を並縫い（表に見える縫い目と、裏に回る隙間が約 3:2）で留め、本文の折り目（About など）は 1 つおきの穴の間に糸が見え、両端を中央で結んでいます。糸は描画ではなく独自に生成した 2 本撚りの透過テクスチャ（`src/assets/binding/thread.webp`、`tools/textures/thread.py`）です。スマートフォンのナビゲーションは手帳のインデックスタブ（各章の色、開いている章のタブが高い）。見返し紙: `src/assets/paper/endpaper-green.webp`。写真から起こした紙「Paper 006」（ambientCG、CC0 1.0）を `tools/textures/endpaper.py` で Pami のグリーンに染め直したタイルです。Created using Paper 006 from ambientCG.com, licensed under CC0 1.0 Universal
 - 紙もの（テープ・罫線紙・方眼紙・マウント）の共通クラス: `src/styles/global.css` の `.tape` / `.ruled` / `.graph` / `.mount`
 - 章ごとのタブの色（Works 緑・About 黄・Events 青）は `EditorialNavigation.astro`。ブラウザのテーマ色は `BaseLayout.astro` の `THEME_COLOR`
 - Pami の手描きイラスト（`src/assets/material/`）とピクセルの星は `Doodle` コンポーネントで配置します
@@ -247,9 +252,9 @@ import myWork from '../assets/works/my-work.png';
 
 ```
 src/
-  assets/            画像（works / profile / events のモック）、material（Pami の手描き）、paper（紙・布の質感）
+  assets/            画像（works / profile / events のモック）、material（Pami の手描き）、paper（紙の質感）、cloth（表紙の布）、binding（綴じ糸）
   components/
-    journal/         JournalSpread（左ページ＋綴じ目＋右ページ）, EditorialNavigation（タブ / モバイルバー）,
+    journal/         JournalSpread（左ページ＋綴じ目＋右ページ）, Binding（手縫いの綴じ目）, EditorialNavigation（タブ / モバイルバー）,
                      Colophon（奥付）, Doodle（手描き・ピクセルの装飾）, Phrased（和文の文節改行）
     home/            JournalCover（表紙）, FeaturedPlate, WorkArchive（絞り込み付きアーカイブ）, HomeNotes
     works/           WorkArt（作品の種類ごとの台紙表現。トップと作品ページで共有）

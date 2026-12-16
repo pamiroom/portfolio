@@ -155,6 +155,28 @@ const instagram = profile.links.find((link) => link.label === 'Instagram');
     padding-bottom: 0.08em;
   }
 
+  /* Printed on the cloth: the ink is not quite opaque, so the cloth's uneven
+     dye (and a hint of its green) comes through the letters. A small SVG, not
+     the weave photo: the name is the first thing painted and must not wait
+     for an image. */
+  .cover__name,
+  .cover__name-ja {
+    background:
+      linear-gradient(rgb(250 248 241 / 0.93), rgb(250 248 241 / 0.93)),
+      url('../../assets/cloth/mottle.svg') 0 0 / 600px 600px,
+      var(--green);
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+
+  /* The text's own box is tighter than its glyphs (line-height 0.82, italic
+     overhang); pad it so the printed fill reaches every stroke. */
+  .cover__name {
+    padding: 0.16em 0.2em 0.1em 0.08em;
+    margin: -0.16em -0.2em 0 calc(-0.04em - 0.08em);
+  }
+
   /* パみ set vertically beside the name, as on a Japanese spine. */
   .cover__name-ja {
     writing-mode: vertical-rl;
@@ -181,9 +203,16 @@ const instagram = profile.links.find((link) => link.label === 'Instagram');
     position: absolute;
     display: block;
     padding: 6px;
-    background: var(--paper-bright);
+    /* die-cut sticker stock: a faint sheen on the laminate, a lighter top edge */
+    background:
+      linear-gradient(150deg, rgb(255 255 255 / 0.7), rgb(255 255 255 / 0) 38%),
+      linear-gradient(330deg, rgb(37 36 32 / 0.05), rgb(37 36 32 / 0) 30%),
+      var(--paper-bright);
     border-radius: 14px;
-    box-shadow: var(--lift-1);
+    box-shadow:
+      inset 0 0.5px 0 rgb(255 255 255 / 0.9),
+      inset 0 -0.5px 0 rgb(37 36 32 / 0.12),
+      var(--stuck);
     transition:
       rotate var(--dur) var(--ease),
       translate var(--dur) var(--ease),
@@ -194,6 +223,10 @@ const instagram = profile.links.find((link) => link.label === 'Instagram');
     border-radius: 9px;
   }
 
+  .cover__sticker--face :global(img) {
+    border-radius: 5px;
+  }
+
   .cover__sticker--p {
     top: 4px;
     right: 22%;
@@ -201,7 +234,9 @@ const instagram = profile.links.find((link) => link.label === 'Instagram');
     rotate: -7deg;
   }
 
+  /* a different sheet, a different die: tighter corners */
   .cover__sticker--face {
+    border-radius: 10px;
     top: 44%;
     right: 6%;
     width: clamp(82px, 8vw, 112px);
@@ -212,7 +247,11 @@ const instagram = profile.links.find((link) => link.label === 'Instagram');
     .cover__sticker:hover {
       translate: 0 -4px;
       rotate: 0deg;
-      box-shadow: var(--lift-2);
+      box-shadow:
+        inset 0 0.5px 0 rgb(255 255 255 / 0.9),
+        0 0 0 0.5px rgb(16 40 10 / 0.16),
+        0 3px 4px rgb(10 30 5 / 0.25),
+        2px 16px 22px -12px rgb(10 30 5 / 0.55);
     }
   }
 
@@ -231,7 +270,11 @@ const instagram = profile.links.find((link) => link.label === 'Instagram');
     width: clamp(104px, 9vw, 150px);
     padding: 5px;
     background: var(--paper-bright);
-    box-shadow: var(--lift-1);
+    /* taped at the top only: flat there, a little off the cloth at the foot */
+    box-shadow:
+      0 0 0 0.5px rgb(16 40 10 / 0.14),
+      0 1px 1.5px rgb(10 30 5 / 0.3),
+      2px 9px 12px -6px rgb(10 30 5 / 0.5);
     rotate: 6deg;
     transition:
       rotate var(--dur) var(--ease),
@@ -284,8 +327,10 @@ const instagram = profile.links.find((link) => link.label === 'Instagram');
   .cover :global(.cover__doodle--big) {
     right: -48px;
     bottom: 90px;
+    /* blind-stamped: a little darker than the cloth, its lower edge catching light */
     color: var(--green-deep);
     opacity: 0.85;
+    filter: drop-shadow(0.8px 0.8px 0 rgb(226 240 196 / 0.1));
     rotate: 8deg;
     z-index: 0;
   }
@@ -298,10 +343,34 @@ const instagram = profile.links.find((link) => link.label === 'Instagram');
     justify-self: start;
     max-width: 23.5rem;
     padding: 26px 24px 22px;
-    background: var(--paper-bright) var(--tex-grain);
+    background:
+      linear-gradient(170deg, rgb(255 255 255 / 0.35), rgb(255 255 255 / 0) 40%),
+      var(--paper-bright) var(--tex-grain);
     color: var(--ink);
-    box-shadow: var(--lift-1);
+    /* pasted down flat: a cut paper edge and a short contact shadow */
+    box-shadow:
+      inset 0 0 0 0.5px rgb(37 36 32 / 0.06),
+      var(--stuck);
     rotate: -1deg;
+  }
+
+  /* Tape on cloth: translucent washi, so the label's edge and the weave show
+     through, rather than being multiplied away into dark green. */
+  .cover :global(.tape) {
+    mix-blend-mode: normal;
+    background:
+      url('../../assets/paper/tape-fibre.svg') 0 0 / 120px 40px,
+      repeating-linear-gradient(90deg, rgb(255 255 240 / 0.12) 0 2px, transparent 2px 7px),
+      linear-gradient(180deg, rgb(255 255 240 / 0.18), rgb(255 255 240 / 0) 30%, rgb(60 60 20 / 0) 75%, rgb(60 60 20 / 0.14)),
+      rgb(226 232 96 / 0.6);
+  }
+
+  .cover :global(.tape--paper) {
+    background:
+      url('../../assets/paper/tape-fibre.svg') 0 0 / 120px 40px,
+      repeating-linear-gradient(90deg, rgb(255 255 255 / 0.16) 0 2px, transparent 2px 6px),
+      linear-gradient(180deg, rgb(255 255 250 / 0.2), rgb(255 255 250 / 0) 30%, rgb(60 50 30 / 0) 75%, rgb(60 50 30 / 0.12)),
+      rgb(232 226 206 / 0.6);
   }
 
   .cover__concept .tape {
@@ -441,7 +510,8 @@ const instagram = profile.links.find((link) => link.label === 'Instagram');
     .cover__sticker--p {
       top: -4%;
       right: 12%;
-      width: clamp(150px, 13vw, 214px);
+      /* 180px artwork + 2 × 6px border: never wider than the image itself */
+      width: clamp(150px, 13vw, 192px);
       rotate: -6deg;
     }
 

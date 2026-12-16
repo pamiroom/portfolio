@@ -1,0 +1,429 @@
+---
+/**
+ * The binding: the book is sewn by hand with one length of dull yellow cotton
+ * thread. Three sewing structures are drawn here, so the owner can choose:
+ *
+ *   coptic   Coptic binding. Inside the fold the thread runs from station to
+ *            station; at each station it comes out, crosses to the cover and
+ *            loops round itself, making a short chain link across the gutter.
+ *   blanket  Blanket stitch over the cover's edge. One thread lies along the
+ *            edge; at every stitch it is caught by a leg that comes up out of
+ *            a hole in the cover and loops round it.
+ *   kagari   Thread sewing (糸かがり). Inside the fold you only see what is
+ *            on this side: long stitches along the crease, with short gaps
+ *            where the thread goes out through a hole and back in; a kettle
+ *            knot at head and tail.
+ *   endpaper D. The home page shows the inside of the front board (lined with
+ *            a green endpaper). A running stitch down the board, near its
+ *            spine edge, through endpaper and board, holds the hinge of the
+ *            first section; long stitches here, short gaps where the thread is
+ *            round the back. Inside a section (paper both sides) the thread
+ *            shows along the crease between every other pair of holes, its
+ *            ends tied round the middle stitch. The thread is a texture (an
+ *            original rendering of two-ply cotton), not a drawing.
+ *
+ * The thread is one continuous structure in every case: runs between holes are
+ * straight (the thread is under tension), drawn with a repeating ply twist;
+ * loops, knots and links are small fixed-size SVG drawings, so they never
+ * stretch. Positions along the seam are fractions of its length, across it
+ * pixels from the fold.
+ *
+ * Desktop: the seam runs down the fold, one screen tall, and stays with the
+ * left page (sticky). Phones / tablets: the seam runs across the page under the
+ * cover; the same drawing is turned 90 degrees, with fewer stitches.
+ *
+ * Purely decorative (aria-hidden). CSS plus original SVG artwork.
+ */
+
+import { bindingPattern, type BindingPattern } from '../../lib/binding';
+
+type Props = {
+  /** What the cover side of the seam is. */
+  cover: 'cloth' | 'paper';
+  pattern?: BindingPattern;
+};
+
+const { cover } = Astro.props;
+const pattern: BindingPattern = Astro.props.pattern ?? bindingPattern;
+
+/** A hand's small errors, fixed so every build looks the same. */
+const JITTER = [0.3, -0.6, 0.5, -0.2, 0.7, -0.4, 0.1, -0.7, 0.4, -0.1, 0.6, -0.5, 0.2, -0.3, 0.55, -0.65, 0.35, -0.15, 0.45, -0.35, 0.05, -0.55, 0.25, 0.65];
+const j = (i: number) => JITTER[i % JITTER.length]!;
+
+/* Where things show: everywhere, desktop only, or phones only. */
+type Show = 'all' | 'desk' | 'phone';
+type Hole = { x: number; y: number; on: 'cover' | 'page'; show: Show };
+type Run = { x: number; y1: number; y2: number; show: Show };
+type Mark = { x: number; y: number; svg: string; w: number; h: number; ox: number; oy: number; turn?: number; show: Show };
+
+/* ── Thread drawing (SVG) ─────────────────────────────────────
+   Edge, body, then the ply: light and dark bands along the thread, out of
+   step, which is how a twisted cotton thread reads at this size. */
+const W = 2.5;
+const strand = (d: string, w = W) =>
+  `<path d="${d}" stroke="#887d30" stroke-width="${w}"/>` +
+  `<path d="${d}" stroke="#c9bb57" stroke-width="${(w - 0.9).toFixed(2)}"/>` +
+  `<path d="${d}" stroke="#6f6424" stroke-width="${(w * 0.55).toFixed(2)}" stroke-dasharray="1.1 1.7 .9 2.3" stroke-dashoffset="1.5" opacity=".24"/>` +
+  `<path d="${d}" stroke="#e6dca0" stroke-width="${(w * 0.28).toFixed(2)}" stroke-dasharray="1.2 1.9 1 2.4" opacity=".3"/>`;
+/** The end of a thread going down into a hole: dark, in the hole's shade. */
+const dip = (x: number, y: number) => `<circle cx="${x}" cy="${y}" r="1.6" fill="#2c2610" opacity=".6"/>`;
+const svg = (vb: string, body: string) =>
+  `<svg viewBox="${vb}" fill="none" stroke-linecap="round" stroke-linejoin="round">${body}</svg>`;
+
+/* A tied-off end: a small, uneven lump of knot and two frayed tails lying
+   flat on the paper, the way they fell. */
+const KNOT = svg(
+  '-6 -6 24 14',
+  strand('M1.2 .8c2.2.7 4.1 1.2 6.4 1.5 1 .1 1.9.1 2.8-.2', 2.3) +
+    strand('M1 1.5c1.7 1.1 3.3 2.2 5.4 2.9', 2.2) +
+    strand('M-1.1 -.4c.8-1.1 2.3-1 2.6.1.2 1.1-.8 1.9-2 1.4', 2.8) +
+    strand('M-.5 1c.6.8 1.9.8 2.3-.1', 2.4) +
+    `<path d="M10.4 2.1l1.7-.4M10.4 2.1l1.6.6M10.4 2.1l1.5-1M6.4 4.4l1.6.2M6.4 4.4l1.3.9M6.4 4.4l1.5-.5" stroke="#c9b857" stroke-width=".45"/>` +
+    dip(-0.6, 0.3),
+);
+
+/* Coptic link: two loops of thread caught through each other across the
+   gutter, one out of the fold, one out of the cover; each goes back into its
+   own hole. The cover's loop passes under, then over, the fold's. */
+const LINK = (s: number) => {
+  const a = -s * 0.63;
+  const b = -s * 0.42;
+  const top1 = `M0 .2C${-s * 0.18} -3.4 ${a + s * 0.14} -3.6 ${a} -.1`;
+  const bot1 = `M${a} .4C${a + s * 0.14} 3.6 ${-s * 0.18} 3.3 -.4 .9`;
+  const top2 = `M${b} -.3C${b - s * 0.14} -3.7 ${-s + s * 0.16} -3.3 ${-s} .1`;
+  const bot2 = `M${-s} .5C${-s + s * 0.16} 3.6 ${b - s * 0.14} 3.8 ${b} .3`;
+  return svg(`${-s - 4} -7 ${s + 8} 14`, strand(bot2, W - 0.4) + strand(top1, W - 0.3) + strand(bot1, W - 0.3) + strand(top2, W - 0.4) + dip(0, 0.5) + dip(-s, 0.3));
+};
+
+/* Blanket stitch: the leg comes up out of the hole in the cover, crosses to
+   the edge and wraps over the thread lying along it, then goes on down the
+   edge as that thread. Drawn from the hole (x -12) to the edge (x 0). */
+const LEG = svg(
+  '-15 -6 21 12',
+  strand('M-12 .5C-8.6 .4-4.6 .3-1.4 .4') +
+    strand('M-1.9 .5C-.7 .2.4-.5 1.5-1.6', W - 0.2) +
+    `<path d="M1.2 -1.3c.5-.4.9-.9 1.2-1.4" stroke="#3f3812" stroke-width="1.8" opacity=".35"/>` +
+    dip(-12, 0.5),
+);
+
+/* Kettle stitch at head and tail: out of the hole, a small loop round the
+   thread of the section before, and the end tucked away. */
+const KETTLE = svg('-7 -7 14 14', strand('M0 0c-1.7-.6-2.7-2.3-1.6-3.4 1-1 2.6-.3 2.4 1.1', 2.6) + strand('M-1.4 .8c-1.1.9-1.9 2-2.3 3.2', 2.2) + dip(0, 0) + dip(-3.7, 4));
+
+/* D's thread is a texture, not a drawing: an original rendering of a two-ply
+   cotton thread (tools/textures/thread.py, src/assets/binding/thread.webp),
+   laid as straight stitches. Only the tie inside a section is drawn, with the
+   same dull mustard. */
+const strandD = (d: string, w = 2.6) =>
+  `<path d="${d}" stroke="#6a5420" stroke-width="${w}"/>` +
+  `<path d="${d}" stroke="#bb9d47" stroke-width="${(w - 0.8).toFixed(2)}"/>` +
+  `<path d="${d}" stroke="#5c4818" stroke-width="${(w * 0.5).toFixed(2)}" stroke-dasharray="1 1.8 .8 2.2" opacity=".3"/>` +
+  `<path d="${d}" stroke="#dcc483" stroke-width="${(w * 0.25).toFixed(2)}" stroke-dasharray="1.3 2.1 .9 2.5" opacity=".35"/>`;
+
+/* D, inside a section: the two ends come out of the middle hole either side of
+   the long stitch, are tied round it, and their tails lie loose on the paper. */
+const TIE_D = svg(
+  '-12 -7 26 34',
+  strandD('M.6 1.3C2.3 6 1.6 12.6 3.4 19c.6 2 1.6 3.6 2.4 5.2', 2.4) +
+    strandD('M-.7 1.1C-2.4 3.4-5.4 3.2-7.6 6.6', 2.3) +
+    strandD('M-2-.7c-1 1.9.4 3.4 2.2 3 1.8-.5 2.2-2.7.7-3.5-1.3-.7-2.6-.1-2.9.5', 3) +
+    strandD('M-1.9.4c.9.5 2.6.6 3.6-.2', 2.1) +
+    `<path d="M5.8 24.2l1.4.9M5.8 24.2l.3 1.6M5.8 24.2l1.5-.2M-7.6 6.6l-1.6.3M-7.6 6.6l-.7 1.4M-7.6 6.6l-1.3-.8" stroke="#c9b06a" stroke-width=".45"/>`,
+);
+
+/** D: a stitch, the thread showing between two holes. */
+type Stitch = { x: number; y1: number; y2: number; turn: number; phase: number; show: Show };
+const stitches: Stitch[] = [];
+
+const holes: Hole[] = [];
+const runs: Run[] = [];
+const marks: Mark[] = [];
+
+if (pattern === 'endpaper' && cover === 'cloth') {
+  /* A running stitch down the board, close to its spine edge
+     (x 0): through the endpaper and the board, holding the hinge of the first
+     section underneath. Long stitches on this side, short gaps where the thread
+     is round the back. Seven, sewn by hand: lengths and line not quite even. */
+  /* Stitch to gap about 3:2, as a hand running stitch. Ten down the desktop
+     page; across a phone, six (more, shorter ones would read as a dashed line). */
+  const sew = (n: number, ratio: number, show: Show, k: number) => {
+    const unit = 0.9 / n;
+    for (let i = 0; i < n; i += 1) {
+      const y1 = 0.05 + i * unit + j(i + k) * 0.004;
+      const y2 = y1 + unit * ratio + j(i + k + 5) * 0.005;
+      const x = -8 + j(i + k + 2) * 0.6;
+      holes.push({ x, y: y1, on: 'cover', show }, { x: x + j(i + k + 9) * 0.5, y: y2, on: 'cover', show });
+      stitches.push({ x, y1, y2, turn: j(i + k + 3) * 0.35, phase: Math.round(j(i + k + 6) * 40), show });
+    }
+  };
+  sew(10, 0.6, 'desk', 0);
+  sew(6, 0.64, 'phone', 3);
+} else if (pattern === 'endpaper') {
+  /* Inside a section (paper both sides): the same thread along the crease,
+     showing between every other pair of holes; the two ends come out of the
+     middle hole and are tied round the long stitch over it. */
+  const at = [0.07, 0.215, 0.36, 0.5, 0.64, 0.785, 0.93].map((y, i) => y + j(i) * 0.005);
+  at.forEach((y) => holes.push({ x: 0, y, on: 'page', show: 'all' }));
+  [[0, 1], [2, 4], [5, 6]].forEach(([a1, a2], i) =>
+    stitches.push({ x: j(i) * 0.3, y1: at[a1!]!, y2: at[a2!]!, turn: 0, phase: Math.round(j(i + 4) * 40), show: 'all' }),
+  );
+  marks.push({ x: 0, y: at[3]!, svg: TIE_D, w: 26, h: 34, ox: 12, oy: 7, turn: 4, show: 'all' });
+} else if (pattern === 'coptic' || (pattern === 'blanket' && cover === 'paper')) {
+  /* Coptic, and the inside of any section (paper on both sides): the thread runs
+     down the middle of the fold from station to station. Only against the
+     cover does it come out to make the links (Coptic) or the edge stitch. */
+  const at = [0.085, 0.25, 0.415, 0.585, 0.75, 0.915].map((y, i) => y + j(i) * 0.006);
+  const fold = cover === 'cloth' ? 5 : 0;
+  const span = 22;
+  at.forEach((y, i) => {
+    holes.push({ x: fold, y, on: 'page', show: 'all' });
+    if (cover === 'cloth') {
+      holes.push({ x: fold - span + j(i + 3) * 0.8, y: y + j(i + 5) * 0.002, on: 'cover', show: 'all' });
+      marks.push({ x: fold, y, svg: LINK(span), w: span + 8, h: 14, ox: span + 4, oy: 7, turn: j(i + 2) * 3, show: 'all' });
+    }
+    if (i < at.length - 1) runs.push({ x: fold, y1: y, y2: at[i + 1]!, show: 'all' });
+  });
+  marks.push({ x: fold, y: at[0]!, svg: KETTLE, w: 14, h: 14, ox: 7, oy: 7, turn: 10, show: 'all' });
+  marks.push({ x: fold, y: at[at.length - 1]!, svg: KNOT, w: 24, h: 14, ox: 6, oy: 6, turn: 80, show: 'all' });
+} else if (pattern === 'blanket') {
+  const n = 24;
+  const at = Array.from({ length: n }, (_, i) => 0.025 + (i * 0.95) / (n - 1) + j(i) * 0.0035);
+  const edge = cover === 'cloth' ? 0.5 : 0;
+  at.forEach((y, i) => {
+    const show: Show = i % 2 ? 'desk' : 'all';
+    holes.push({ x: edge - 12 + j(i + 7) * 2.2, y: y + 0.0015, on: 'cover', show });
+    marks.push({ x: edge, y, svg: LEG, w: 21, h: 12, ox: 15, oy: 6, turn: j(i + 4) * 6, show });
+    if (i < n - 1) runs.push({ x: edge, y1: y, y2: at[i + 1]!, show: 'desk' });
+    if (i % 2 === 0 && i + 2 < n) runs.push({ x: edge, y1: y, y2: at[i + 2]!, show: 'phone' });
+  });
+  marks.push({ x: edge - 12, y: at[0]! + 0.0015, svg: KNOT, w: 24, h: 14, ox: 6, oy: 6, turn: -100, show: 'all' });
+} else {
+  const fold = cover === 'cloth' ? 2.5 : 0;
+  const n = 5;
+  for (let i = 0; i < n; i += 1) {
+    const y1 = 0.05 + i * 0.186 + j(i) * 0.004;
+    const y2 = y1 + 0.15 + j(i + 9) * 0.004;
+    holes.push({ x: fold, y: y1, on: 'page', show: 'all' }, { x: fold, y: y2, on: 'page', show: 'all' });
+    runs.push({ x: fold + j(i + 2) * 0.3, y1, y2, show: 'all' });
+    if (i === 0) marks.push({ x: fold, y: y1, svg: KETTLE, w: 14, h: 14, ox: 7, oy: 7, turn: 10, show: 'all' });
+    if (i === n - 1) marks.push({ x: fold, y: y2, svg: KETTLE, w: 14, h: 14, ox: 7, oy: 7, turn: 170, show: 'all' });
+  }
+}
+
+const pct = (n: number) => `${(n * 100).toFixed(3)}%`;
+---
+
+<div class="binding" data-cover={cover} data-pattern={pattern} aria-hidden="true">
+  <div class="binding__track">
+    {holes.map((h) => <span class={`hole hole--${h.on}`} data-show={h.show} style={`--x:${h.x}px;--y:${pct(h.y)}`} />)}
+    {runs.map((r) => <span class="run" data-show={r.show} style={`--x:${r.x}px;--y1:${pct(r.y1)};--y2:${pct(r.y2)}`} />)}
+    {
+      stitches.map((t) => (
+        <span class="stitch" data-show={t.show} style={`--x:${t.x}px;--y1:${pct(t.y1)};--y2:${pct(t.y2)};--turn:${t.turn}deg;--phase:${t.phase}px`} />
+      ))
+    }
+    {
+      marks.map((m) => (
+        <span
+          class="mark"
+          data-show={m.show}
+          style={`--x:${m.x}px;--y:${pct(m.y)};--w:${m.w}px;--h:${m.h}px;--ox:${m.ox}px;--oy:${m.oy}px;--turn:${m.turn ?? 0}deg`}
+          set:html={m.svg}
+        />
+      ))
+    }
+  </div>
+</div>
+
+<style>
+  .binding {
+    --fold: 50%;
+    --thread: 2.3px;
+    --hole: 5px;
+    --mark-scale: 0.8;
+    /* shadow offset, in the track's own axes (turned on phones) */
+    --sx: 0.9px;
+    --sy: -0.5px;
+    --seam: 22px;
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    container-type: inline-size;
+  }
+
+  /* The track is always drawn with the seam running down it (the desktop
+     orientation). Phones: the seam runs across the page, so the track is turned
+     a quarter round, its length the seam's width. */
+  .binding__track {
+    position: absolute;
+    top: 0;
+    left: 100%;
+    width: var(--seam);
+    height: 100cqw;
+    transform-origin: 0 0;
+    rotate: 90deg;
+  }
+
+  [data-show='desk'] {
+    display: none;
+  }
+
+  /* A hole punched through paper: dark, with a little shade round it where the
+     thread pulls the sheet in. */
+  .hole {
+    position: absolute;
+    left: calc(var(--fold) + var(--x) - var(--hole) / 2);
+    top: calc(var(--y) - var(--hole) / 2);
+    width: var(--hole);
+    height: var(--hole);
+    border-radius: 50% 46% 52% 48%;
+    background: radial-gradient(closest-side, rgb(38 33 24 / 0.85) 0 30%, rgb(41 36 27 / 0.3) 58%, rgb(41 36 27 / 0.07) 82%, transparent);
+  }
+
+  /* Through cloth: the weave parts round the hole; a few fibres pushed up pale. */
+  .binding[data-cover='cloth'] .hole--cover {
+    --hole: 7px;
+    background: radial-gradient(closest-side, rgb(8 20 4 / 0.92) 0 26%, rgb(8 24 4 / 0.5) 46%, rgb(206 224 176 / 0.2) 64%, rgb(206 224 176 / 0.06) 82%, transparent);
+  }
+
+  /* A straight run of thread between two holes, pulled taut. The ply twist
+     repeats along it; it darkens and narrows where it goes into the hole. */
+  .run {
+    position: absolute;
+    left: calc(var(--fold) + var(--x) - var(--thread) / 2);
+    top: var(--y1);
+    width: var(--thread);
+    height: calc(var(--y2) - var(--y1));
+    filter: drop-shadow(var(--sx) var(--sy) 0.7px rgb(40 30 6 / 0.4));
+  }
+
+  .run::before,
+  .run::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+  }
+
+  .run::before {
+    border-radius: 2px;
+    background:
+      /* down into the holes at both ends */
+      linear-gradient(180deg, rgb(60 52 14 / 0.75), rgb(60 52 14 / 0) 4px, rgb(60 52 14 / 0) calc(100% - 4px), rgb(60 52 14 / 0.75)),
+      /* round in section: darker at both sides, a soft light down one side */
+      linear-gradient(90deg, rgb(92 80 26 / 0.62), rgb(92 80 26 / 0.08) 30%, rgb(250 242 204 / 0.1) 45%, rgb(92 80 26 / 0) 62%, rgb(92 80 26 / 0.58)),
+      /* the ply: two strands twisted round each other, not quite evenly */
+      repeating-linear-gradient(-62deg, rgb(246 238 190 / 0.2) 0 0.9px, rgb(246 238 190 / 0) 1.5px 2.2px, rgb(104 90 30 / 0.22) 2.7px 3.1px, rgb(246 238 190 / 0) 3.6px),
+      repeating-linear-gradient(-57deg, rgb(110 96 30 / 0) 0 4.1px, rgb(110 96 30 / 0.16) 4.6px 5.3px, rgb(110 96 30 / 0) 5.8px 9.7px),
+      /* a cotton thread is never one shade along its length */
+      repeating-linear-gradient(180deg, rgb(255 248 214 / 0.08) 0 37px, rgb(80 68 18 / 0.08) 53px 71px, rgb(255 248 214 / 0) 97px),
+      #c9bb57;
+    mask-image: linear-gradient(180deg, transparent, #000 2.5px, #000 calc(100% - 2.5px), transparent);
+  }
+
+  /* loose fibres standing off it */
+  .run::after {
+    inset: 3px calc(var(--thread) / -2 - 2px);
+    background:
+      url('../../assets/binding/fibre.svg') 50% 0 / 100% 52px repeat-y,
+      url('../../assets/binding/fibre.svg') 50% 23px / 100% 71px repeat-y;
+    scale: -1 1;
+  }
+
+  /* D: a stitch. The thread texture, straight between its two holes (a
+     stitch pulled through paper lies straight), going down into the holes at
+     both ends: it fades, and darkens as it turns into the hole's shade. It
+     sits on the paper: a tight contact shadow and a faint wider one. */
+  .stitch {
+    position: absolute;
+    left: calc(var(--fold) + var(--x) - 3px);
+    top: var(--y1);
+    width: 6px;
+    height: calc(var(--y2) - var(--y1));
+    background: url('../../assets/binding/thread.webp') 0 var(--phase) / 6px 48px repeat-y;
+    rotate: var(--turn);
+    mask-image: linear-gradient(180deg, transparent 0.5px, #000 2.6px, #000 calc(100% - 2.6px), transparent calc(100% - 0.5px));
+    filter: drop-shadow(var(--sx) var(--sy) 0.5px rgb(22 16 2 / 0.55)) drop-shadow(calc(var(--sx) * 2.4) calc(var(--sy) * 2.4) 1.5px rgb(16 12 2 / 0.2));
+  }
+
+  .stitch::after {
+    content: '';
+    position: absolute;
+    inset: 0 1.5px;
+    border-radius: 1.5px;
+    background: linear-gradient(180deg, rgb(44 32 6 / 0.6), rgb(44 32 6 / 0) 5px, rgb(44 32 6 / 0) calc(100% - 5px), rgb(44 32 6 / 0.6));
+  }
+
+  .binding[data-pattern='endpaper'] .mark {
+    filter: drop-shadow(var(--sx) var(--sy) 0.45px rgb(26 20 4 / 0.5)) drop-shadow(calc(var(--sx) * 2.2) calc(var(--sy) * 2.2) 1.3px rgb(20 16 2 / 0.14));
+  }
+
+  /* D: a hole pierced with an awl: a small dark centre, the paper pressed in
+     round it (shade on the side away from the light, a lit lip on the near). */
+  .binding[data-pattern='endpaper'] .hole {
+    --hole: 7px;
+    background:
+      radial-gradient(closest-side, rgb(30 26 16 / 0.6) 0 20%, rgb(30 26 16 / 0.2) 46%, transparent 72%),
+      radial-gradient(closest-side at 60% 62%, rgb(30 26 16 / 0.14), transparent 80%),
+      radial-gradient(closest-side at 32% 30%, rgb(255 255 245 / 0.22), transparent 70%);
+  }
+
+  .binding[data-pattern='endpaper'][data-cover='cloth'] .hole--cover {
+    background:
+      radial-gradient(closest-side, rgb(6 16 3 / 0.72) 0 22%, rgb(6 18 3 / 0.28) 48%, transparent 74%),
+      radial-gradient(closest-side at 60% 62%, rgb(6 18 3 / 0.2), transparent 80%),
+      radial-gradient(closest-side at 32% 30%, rgb(200 230 170 / 0.16), transparent 70%);
+  }
+
+  .mark {
+    position: absolute;
+    left: calc(var(--fold) + var(--x) - var(--ox));
+    top: calc(var(--y) - var(--oy));
+    width: var(--w);
+    height: var(--h);
+    rotate: var(--turn);
+    scale: var(--mark-scale);
+    transform-origin: var(--ox) var(--oy);
+    filter: drop-shadow(var(--sx) var(--sy) 0.7px rgb(40 30 6 / 0.4));
+  }
+
+  .mark :global(svg) {
+    display: block;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+  }
+
+  /* ── Down the fold (desktop) ── */
+  @media (min-width: 64em) {
+    .binding {
+      --thread: 2.6px;
+      --hole: 5.5px;
+      --mark-scale: 1;
+      --sx: 0.5px;
+      --sy: 0.9px;
+      /* inset first: the shorthand after `top` would reset it to auto, and a
+         sticky element with no offset never sticks (the seam scrolled away) */
+      position: sticky;
+      inset: auto;
+      top: 0;
+      height: 100vh;
+      height: 100dvh;
+      container-type: normal;
+    }
+
+    .binding__track {
+      inset: 0;
+      width: auto;
+      height: auto;
+      rotate: none;
+    }
+
+    [data-show='desk'] {
+      display: block;
+    }
+
+    [data-show='phone'] {
+      display: none;
+    }
+  }
+</style>

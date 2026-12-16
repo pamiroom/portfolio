@@ -75,7 +75,23 @@
 
   /* ── Paper objects ─────────────────────────────────────── */
   --tex-grain: url('../assets/paper/grain.svg');
-  --tex-cloth: url('../assets/paper/cloth.svg');
+  /* Book cloth (the cover): a photographed linen weave, re-dyed Pami's green
+     (tools/textures/bookcloth.py; CC0 source), under a slower, uneven dye
+     whose period never lines up with the weave's.
+     Use as a whole background: `background: var(--cloth);` */
+  --cloth-tile: 768px;
+  --cloth-weave: url('../assets/cloth/bookcloth-green-1x.webp');
+  --cloth:
+    url('../assets/cloth/mottle.svg') 0 0 / 1100px 1100px,
+    var(--cloth-weave) 0 0 / var(--cloth-tile) var(--cloth-tile),
+    var(--green);
+  /* A stuck-down sticker or label on the cloth: its edge, the contact shadow, a
+     little ambient shade. Tinted green: a shadow on green cloth is dark green. */
+  --stuck:
+    0 0 0 0.5px rgb(16 40 10 / 0.16),
+    0.4px 0.9px 0 rgb(16 40 10 / 0.38),
+    0 1.5px 2.5px rgb(10 30 5 / 0.32),
+    1px 6px 12px -7px rgb(10 30 5 / 0.5);
   /* Things pasted on paper cast a short, soft shadow; nothing floats far above it. */
   --lift-0: 0 1px 1px rgb(37 36 32 / 0.06), 0 2px 6px -3px rgb(37 36 32 / 0.18);
   --lift-1: 0 1px 1px rgb(37 36 32 / 0.07), 0 10px 18px -12px rgb(37 36 32 / 0.38);
@@ -96,6 +112,14 @@
   --safe-right: env(safe-area-inset-right, 0px);
   --safe-bottom: env(safe-area-inset-bottom, 0px);
   --safe-left: env(safe-area-inset-left, 0px);
+}
+
+/* The cover's weave in more detail where the cover is large and the screen
+   sharp (desktop, high density). Phones keep the lighter tile. */
+@media (min-width: 64em) and (min-resolution: 1.5dppx) {
+  :root {
+    --cloth-weave: url('../assets/cloth/bookcloth-green.webp');
+  }
 }
 
 /*
