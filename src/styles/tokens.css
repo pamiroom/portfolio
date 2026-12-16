@@ -75,13 +75,15 @@
 
   /* ── Paper objects ─────────────────────────────────────── */
   --tex-grain: url('../assets/paper/grain.svg');
-  /* Book cloth (the cover): a woven tile (tools/textures/cloth.py) under a
-     slower, uneven dye whose period never lines up with the weave's.
+  /* Book cloth (the cover): a photographed linen weave, re-dyed Pami's green
+     (tools/textures/bookcloth.py; CC0 source), under a slower, uneven dye
+     whose period never lines up with the weave's.
      Use as a whole background: `background: var(--cloth);` */
-  --cloth-weave: url('../assets/cloth/cloth-green.webp');
+  --cloth-tile: 768px;
+  --cloth-weave: url('../assets/cloth/bookcloth-green-1x.webp');
   --cloth:
     url('../assets/cloth/mottle.svg') 0 0 / 1100px 1100px,
-    var(--cloth-weave) 0 0 / 384px 384px,
+    var(--cloth-weave) 0 0 / var(--cloth-tile) var(--cloth-tile),
     var(--green);
   /* A stuck-down sticker or label on the cloth: its edge, the contact shadow, a
      little ambient shade. Tinted green: a shadow on green cloth is dark green. */
@@ -110,6 +112,14 @@
   --safe-right: env(safe-area-inset-right, 0px);
   --safe-bottom: env(safe-area-inset-bottom, 0px);
   --safe-left: env(safe-area-inset-left, 0px);
+}
+
+/* The cover's weave in more detail where the cover is large and the screen
+   sharp (desktop, high density). Phones keep the lighter tile. */
+@media (min-width: 64em) and (min-resolution: 1.5dppx) {
+  :root {
+    --cloth-weave: url('../assets/cloth/bookcloth-green.webp');
+  }
 }
 
 /*

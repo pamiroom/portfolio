@@ -237,8 +237,9 @@ import myWork from '../assets/works/my-work.png';
 - 書体の役割: `tokens.css` の `--font-serif`（欧文セリフ: Newsreader）、`--font-mincho`（明朝: Zen Old Mincho）、`--font-sans`（ゴシック: システム）、`--font-mono`（キャプション: IBM Plex Mono）、`--font-hand`（手書きの注記: Nanum Pen Script）
 - Web フォントは `astro.config.mjs` の `fonts`（Astro Fonts API）でビルド時に取得してセルフホストします（すべて SIL Open Font License）。明朝は Google の unicode-range 分割で、ページで使う文字の分だけが読み込まれます。ウェイトを増やすと各ページの HTML が大きくなるので注意してください
 - 紙の質感: `src/assets/paper/grain.svg`（SVG フィルターで作ったオリジナル素材）
-- 表紙のクロス（布）: `src/assets/cloth/cloth-green.webp`。写真ではなく `tools/textures/cloth.py` が縦糸・横糸を 1 本ずつ計算して作るオリジナルの織物テクスチャで、継ぎ目なく繰り返せます。色ムラ（`mottle.svg`）と縁の擦れ（`wear.svg`）を重ねています。作り直すときは `python3 tools/textures/cloth.py`（numpy・Pillow・cwebp が必要）。平均色は `--green` に合わせて出力されます
-- 綴じ目: `src/components/journal/Binding.astro`。表紙側と紙側に開けた穴を、2 本取りの黄色い木綿糸でかがった手縫いのステッチです。糸は `src/assets/binding/stitch.svg`。穴の位置・傾き・長さは同ファイルの `STITCHES` で手縫いらしく少しずつずらしています
+- 表紙のクロス（布）: `src/assets/cloth/bookcloth-green.webp`。写真から起こした麻のブッククロス「Fabric 030」（ambientCG、CC0 1.0: 商用利用・加工可、クレジット不要）のカラーマップを、`tools/textures/bookcloth.py` で Pami のグリーン（平均 `--green`）に染め直した継ぎ目のないタイルです。作り直すときは `python3 tools/textures/bookcloth.py`（numpy・Pillow・cwebp が必要。元画像は SHA-256 を確認してダウンロードします）。色ムラ（`mottle.svg`）と縁の擦れ（`wear.svg`）を重ねています。Created using Fabric 030 from ambientCG.com, licensed under CC0 1.0 Universal
+- 本の構造: `src/components/journal/JournalSpread.astro`。机の上に置いたクロス装の本（角の丸み・ボードの縁・机への影）に、ひと回り小さい紙の束（小口の紙の重なり）が載っています
+- 綴じ: `src/components/journal/Binding.astro`。くすんだ黄色の木綿糸 1 本で縫った 3 種類の綴じ方（`coptic` コプティック／`blanket` ブランケットステッチ／`kagari` 糸かがり）を描けます。既定は `blanket`。ビルド時に `PAMI_BINDING=coptic npm run build` のように切り替えられます。糸の撚りは CSS、輪や結び目は固定サイズの SVG、毛羽は `src/assets/binding/fibre.svg`
 - 紙もの（テープ・罫線紙・方眼紙・マウント）の共通クラス: `src/styles/global.css` の `.tape` / `.ruled` / `.graph` / `.mount`
 - 章ごとのタブの色（Works 緑・About 黄・Events 青）は `EditorialNavigation.astro`。ブラウザのテーマ色は `BaseLayout.astro` の `THEME_COLOR`
 - Pami の手描きイラスト（`src/assets/material/`）とピクセルの星は `Doodle` コンポーネントで配置します

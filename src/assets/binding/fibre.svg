@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="12" height="52" viewBox="0 0 12 52" fill="none" stroke-linecap="round">
+  <!-- Loose cotton fibres standing off a thread (the thread runs down the middle, x 4-8). Original artwork. -->
+  <g stroke="#ddd28e" stroke-width=".3" opacity=".5">
+    <path d="M7.6 3.2c.9.4 1.8 1.2 2.6 1.4"/>
+    <path d="M4.3 11.5c-.8.2-1.9.9-2.7.8"/>
+    <path d="M7.8 19.6c1 .1 2.1.6 2.9.4"/>
+    <path d="M4.1 27.2c-.6-.5-1.5-.7-2.4-1.3"/>
+    <path d="M7.7 33.9c.7.7 1.5 1.1 2.4 1.9"/>
+    <path d="M4.2 41.8c-1 .3-1.7 1-2.8 1.1"/>
+    <path d="M7.9 47.5c.8-.4 1.7-.2 2.5-.7"/>
+  </g>
+  <g stroke="#a89a48" stroke-width=".3" opacity=".45">
+    <path d="M4.2 6.8c-.7-.4-1.6-.4-2.3-.9"/>
+    <path d="M7.8 15.1c.8-.3 1.5-.8 2.4-.8"/>
+    <path d="M4.3 37.4c-.9.1-1.6.6-2.5.5"/>
+  </g>
+</svg>

@@ -155,14 +155,16 @@ const instagram = profile.links.find((link) => link.label === 'Instagram');
     padding-bottom: 0.08em;
   }
 
-  /* Printed on the cloth: the ink is not quite opaque, so the weave's light and
-     shade (and a hint of its green) come through the letters. */
+  /* Printed on the cloth: the ink is not quite opaque, so the cloth's uneven
+     dye (and a hint of its green) comes through the letters. A small SVG, not
+     the weave photo: the name is the first thing painted and must not wait
+     for an image. */
   .cover__name,
   .cover__name-ja {
     background:
-      linear-gradient(rgb(250 248 241 / 0.95), rgb(250 248 241 / 0.95)),
-      var(--cloth-weave) 0 0 / 384px 384px,
-      var(--on-green);
+      linear-gradient(rgb(250 248 241 / 0.93), rgb(250 248 241 / 0.93)),
+      url('../../assets/cloth/mottle.svg') 0 0 / 600px 600px,
+      var(--green);
     -webkit-background-clip: text;
     background-clip: text;
     -webkit-text-fill-color: transparent;
