@@ -12,6 +12,12 @@
  * window. No scroll-jacking: the window scrolls. The left page only scrolls on
  * its own when its content is taller than the window (short laptop screens).
  *
+ * Desktop: the book itself stays where it is. The left board (cover or left
+ * page), the spine with its sewing, and the book's edges round the right page
+ * (.spread__frame) are sticky layers fixed to the same rectangle, a desk margin
+ * in from the window; only the right page's paper and what is on it move as
+ * the window scrolls, under those edges.
+ *
  * The chapter tabs stick out of the fore-edge (the outer edge of the right
  * page), like the index tabs of a planner. Under 64em the spread closes into a
  * single column (tablet / phone): the left page comes first, the spine turns
@@ -80,6 +86,16 @@ const board = bindingPattern === 'endpaper' ? 'endpaper' : 'cloth';
       }
       <slot />
       <Colophon room={room} />
+    </div>
+
+    <!-- Desktop: the book's edges round the right page (head, fore-edge, foot),
+         held in place while the paper under them scrolls. -->
+    <div class="spread__frame" aria-hidden="true">
+      <span class="frame__desk frame__desk--head"></span>
+      <span class="frame__head"></span>
+      <span class="frame__fore"></span>
+      <span class="frame__foot"></span>
+      <span class="frame__desk frame__desk--foot"></span>
     </div>
   </main>
 </div>
@@ -292,6 +308,10 @@ const board = bindingPattern === 'endpaper' ? 'endpaper' : 'cloth';
 
   .spread[data-board='endpaper'][data-left='cover'] .spread__spine :global(.binding) {
     --fold: 0.5px;
+  }
+
+  .spread__frame {
+    display: none;
   }
 
   /* A running head: same rule, same type, on every chapter's right page. */
@@ -572,6 +592,238 @@ const board = bindingPattern === 'endpaper' ? 'endpaper' : 'cloth';
       background:
         linear-gradient(90deg, rgb(37 36 32 / 0.045), rgb(37 36 32 / 0.015) 24px, rgb(37 36 32 / 0) 80px),
         var(--desk) var(--tex-grain);
+    }
+
+    /* ── The book stays put (desktop) ─────────────────────────
+       Every part of the book that is not the right page's paper is a sticky
+       layer with the same box: top at the desk margin, as tall as the window
+       less the margins above and below. The grid row is as tall as the right
+       page, so each one holds still from the top of the page to the bottom
+       (at the very end the row ends exactly at the window's foot margin). */
+    .spread {
+      --book-h: calc(100vh - 2 * var(--gap));
+    }
+
+    @supports (height: 100dvh) {
+      .spread {
+        --book-h: calc(100dvh - 2 * var(--gap));
+      }
+    }
+
+    /* The case no longer paints itself: its cloth, edges and shadow are drawn
+       by the fixed layers, so nothing of it slides past them. */
+    .spread__main {
+      background: none;
+      box-shadow: none;
+    }
+
+    .spread__left {
+      grid-area: 1 / 1;
+    }
+
+    .spread[data-left] .spread__spine {
+      grid-area: 1 / 2;
+      margin: 0;
+      background: none;
+      box-shadow: none;
+    }
+
+    .spread__right {
+      grid-area: 1 / 3;
+    }
+
+    .spread[data-left] .spread__spine::before,
+    .spread[data-left] .spread__spine::after {
+      content: none;
+    }
+
+    /* The left board: cloth over a board, rounded at its outer corners, worn
+       where it is handled, its edge and its shadow on the desk. */
+    .spread[data-left] .spread__sticky {
+      position: sticky;
+      top: var(--gap);
+      height: var(--book-h);
+      margin: 0;
+      border-radius: var(--corner) 0 0 var(--corner);
+      background:
+        radial-gradient(26px 26px at 0 0, rgb(214 230 186 / 0.34), transparent),
+        radial-gradient(26px 26px at 0 100%, rgb(214 230 186 / 0.26), transparent),
+        linear-gradient(90deg, rgb(210 224 186 / 0.16), transparent 6px),
+        linear-gradient(180deg, rgb(210 224 186 / 0.14), transparent 6px calc(100% - 6px), rgb(210 224 186 / 0.1)),
+        radial-gradient(130% 50% at 0% 0%, rgb(255 255 235 / 0.05), transparent 70%),
+        linear-gradient(90deg, rgb(8 26 4 / 0.1), rgb(8 26 4 / 0) 130px),
+        var(--cloth);
+      box-shadow:
+        inset 1.5px 1.5px 0 rgb(214 232 186 / 0.2),
+        inset 3px 3px 2px -1px rgb(214 232 186 / 0.08),
+        inset 0 -1.5px 0 rgb(8 24 4 / 0.32),
+        inset 0 -3px 3px -1px rgb(8 24 4 / 0.14),
+        0 0 0.5px 0.5px rgb(22 52 15 / 0.75),
+        0.5px 1.5px 0.5px 0.5px rgb(17 40 11 / 0.85),
+        0 1px 2px 0.5px rgb(30 26 16 / 0.35),
+        3px 10px 26px -6px rgb(30 26 16 / 0.3);
+    }
+
+    .spread[data-left='cover'] .spread__scroll {
+      height: 100%;
+    }
+
+    /* Inner pages: the left page is paper lying on that board. */
+    .spread[data-left='page'] .spread__sticky {
+      padding: var(--square) 0 var(--square) var(--square);
+    }
+
+    .spread[data-left='page'] .spread__sticky::after {
+      content: none;
+    }
+
+    .spread[data-left='page'] .spread__scroll {
+      position: relative;
+      background:
+        linear-gradient(270deg, rgb(37 36 32 / 0.11), rgb(37 36 32 / 0.07) 12px, rgb(37 36 32 / 0.035) 34px, rgb(37 36 32 / 0) 80px),
+        var(--desk) var(--tex-grain);
+      box-shadow: var(--leaves-top), var(--leaves-side-left), var(--leaves-foot);
+    }
+
+    /* The spine: the sewing (.binding) is itself the fixed layer, and carries
+       the fold: cloth at head and tail, the paper in the fold between them
+       (inset like the pages, through its padding) with the stacked edges of
+       the sheets at both ends. */
+    .spread__spine :global(.binding) {
+      top: var(--gap);
+      height: var(--book-h);
+      padding: var(--square) 0;
+      /* the case's edge at head and tail, continuing the boards' (a 1px line
+         just outside, nothing down the sides), and the shadow under the tail */
+      box-shadow:
+        0 -1px 0 rgb(22 52 15 / 0.75),
+        0 1.5px 0 rgb(17 40 11 / 0.85),
+        0 9px 10px -8px rgb(30 26 16 / 0.3);
+      background:
+        linear-gradient(180deg, #d3cdbc 0 1px, #ece8db 1px 2px, #d6d0bf 2px 3px, #f1eee4 3px) left 0 top calc(var(--square) - 4px) / 100% 4px no-repeat border-box,
+        linear-gradient(180deg, #ece8db 0 1px, #d2ccbb 1px 2px, #e8e4d6 2px 3px, #cbc5b3 3px 4px, #e3dfd0 4px 5px, #bfb9a6 5px 6px, rgb(8 24 4 / 0.3) 6px, transparent) left 0 bottom calc(var(--square) - 9px) / 100% 9px no-repeat border-box,
+        linear-gradient(90deg, rgb(37 36 32 / 0.11), rgb(37 36 32 / 0.15) 5px, rgb(37 36 32 / 0.2) 10.2px, rgb(37 36 32 / 0.25) 11px, rgb(37 36 32 / 0.19) 11.8px, rgb(37 36 32 / 0.15) 17px, rgb(37 36 32 / 0.13)) content-box,
+        var(--tex-grain) content-box,
+        linear-gradient(90deg, var(--desk), var(--paper)) content-box,
+        var(--cloth);
+    }
+
+    /* Under the cover: the cloth goes down into the fold, and the first sheet
+       comes up out of it, its folded edge catching a line of light. */
+    .spread[data-left='cover'] .spread__spine :global(.binding) {
+      background:
+        linear-gradient(180deg, #d3cdbc 0 1px, #ece8db 1px 2px, #d6d0bf 2px 3px, #f1eee4 3px) left 7px top calc(var(--square) - 4px) / calc(100% - 7px) 4px no-repeat border-box,
+        linear-gradient(180deg, #ece8db 0 1px, #d2ccbb 1px 2px, #e8e4d6 2px 3px, #cbc5b3 3px 4px, #e3dfd0 4px 5px, #bfb9a6 5px 6px, rgb(8 24 4 / 0.3) 6px, transparent) left 7px bottom calc(var(--square) - 9px) / calc(100% - 7px) 9px no-repeat border-box,
+        linear-gradient(90deg, rgb(8 26 4 / 0.38), rgb(8 26 4 / 0.5) 4px, rgb(8 26 4 / 0.66) 7px, transparent 7px) border-box,
+        linear-gradient(90deg, transparent 7px, rgb(37 36 32 / 0.34) 7px, rgb(37 36 32 / 0.22) 9.5px, rgb(37 36 32 / 0.15) 13px, rgb(37 36 32 / 0.11)) content-box,
+        var(--tex-grain) content-box,
+        linear-gradient(90deg, transparent 7px, var(--paper) 7px) content-box,
+        var(--cloth);
+    }
+
+    /* The right page: paper only. Its stacked edges belong to the frame. */
+    .spread .spread__right,
+    .spread[data-left='cover'] .spread__right {
+      box-shadow: none;
+    }
+
+    /* The frame: the book's edges round the right page, over the paper. */
+    .spread__frame {
+      display: block;
+      grid-area: 1 / 3;
+      align-self: start;
+      position: sticky;
+      top: var(--gap);
+      z-index: 4;
+      height: var(--book-h);
+      pointer-events: none;
+    }
+
+    .spread__frame > span {
+      position: absolute;
+      display: block;
+    }
+
+    /* the desk above and below the book (the paper passes under it) */
+    .frame__desk {
+      right: 0;
+      left: 0;
+      height: var(--gap);
+      background: var(--desk) var(--tex-grain);
+    }
+
+    .frame__desk--head {
+      bottom: 100%;
+    }
+
+    .frame__desk--foot {
+      top: 100%;
+    }
+
+    .frame__head,
+    .frame__foot {
+      right: 0;
+      left: 0;
+      height: var(--square);
+    }
+
+    /* head: the cloth square above the page, the sheets' edges along its foot */
+    .frame__head {
+      top: 0;
+      border-radius: 0 var(--corner) 0 0;
+      background:
+        linear-gradient(180deg, #d3cdbc 0 1px, #ece8db 1px 2px, #d6d0bf 2px 3px, #f1eee4 3px) left 0 bottom 0 / calc(100% - var(--square)) 4px no-repeat,
+        radial-gradient(26px 26px at 100% 0, rgb(214 230 186 / 0.26), transparent),
+        linear-gradient(180deg, rgb(210 224 186 / 0.14), transparent 6px),
+        var(--cloth);
+      box-shadow:
+        inset 0 1.5px 0 rgb(214 232 186 / 0.2),
+        0 -1px 0 rgb(22 52 15 / 0.75),
+        1px -1px 0 rgb(22 52 15 / 0.75);
+    }
+
+    /* fore-edge: the cloth square beside the page and the sheets' edges */
+    .frame__fore {
+      top: 0;
+      right: 0;
+      bottom: 0;
+      width: var(--square);
+      border-radius: 0 var(--corner) var(--corner) 0;
+      background:
+        linear-gradient(90deg, #ece8db 0 1px, #d2ccbb 1px 2px, #e8e4d6 2px 3px, #cbc5b3 3px 4px, #e3dfd0 4px 5px, #bfb9a6 5px 6px, rgb(8 24 4 / 0.32) 6px, transparent) left 0 top var(--square) / 10px calc(100% - 2 * var(--square)) no-repeat,
+        linear-gradient(270deg, rgb(210 224 186 / 0.12), transparent 6px),
+        linear-gradient(270deg, rgb(8 26 4 / 0.12), rgb(8 26 4 / 0) 100%),
+        var(--cloth);
+      box-shadow:
+        inset -1.5px 0 0 rgb(8 24 4 / 0.32),
+        inset -3px 0 3px -1px rgb(8 24 4 / 0.14),
+        1px 0 0 rgb(22 52 15 / 0.75),
+        1.5px 0.5px 0 rgb(17 40 11 / 0.85),
+        3px 10px 26px -6px rgb(30 26 16 / 0.3);
+    }
+
+    /* foot: the cloth square below the page, the sheets' edges along its head */
+    .frame__foot {
+      bottom: 0;
+      border-radius: 0 0 var(--corner) 0;
+      background:
+        linear-gradient(180deg, #ece8db 0 1px, #d2ccbb 1px 2px, #e8e4d6 2px 3px, #cbc5b3 3px 4px, #e3dfd0 4px 5px, #bfb9a6 5px 6px, rgb(8 24 4 / 0.4) 6px, transparent) left 0 top 0 / calc(100% - var(--square)) 10px no-repeat,
+        radial-gradient(26px 26px at 100% 100%, rgb(214 230 186 / 0.2), transparent),
+        linear-gradient(180deg, transparent calc(100% - 6px), rgb(210 224 186 / 0.1)),
+        var(--cloth);
+      box-shadow:
+        inset 0 -1.5px 0 rgb(8 24 4 / 0.32),
+        0 1.5px 0 rgb(17 40 11 / 0.85),
+        1px 1.5px 0 rgb(17 40 11 / 0.85),
+        0 3px 3px -1px rgb(30 26 16 / 0.3),
+        3px 10px 26px -6px rgb(30 26 16 / 0.3);
+    }
+
+    /* Links and headings taken to by the keyboard or an anchor land clear of
+       the book's head and foot. */
+    :global(html) {
+      scroll-padding-top: 56px;
+      scroll-padding-bottom: 40px;
     }
   }
 </style>

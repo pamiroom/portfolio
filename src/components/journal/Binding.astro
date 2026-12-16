@@ -401,9 +401,11 @@ const pct = (n: number) => `${(n * 100).toFixed(3)}%`;
       --mark-scale: 1;
       --sx: 0.5px;
       --sy: 0.9px;
+      /* inset first: the shorthand after `top` would reset it to auto, and a
+         sticky element with no offset never sticks (the seam scrolled away) */
       position: sticky;
-      top: 0;
       inset: auto;
+      top: 0;
       height: 100vh;
       height: 100dvh;
       container-type: normal;
