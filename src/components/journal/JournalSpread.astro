@@ -26,6 +26,7 @@ import EditorialNavigation from './EditorialNavigation.astro';
 import Colophon from './Colophon.astro';
 import Binding from './Binding.astro';
 import type { RoomId } from '../../config/site';
+import { bindingPattern } from '../../lib/binding';
 
 type Props = {
   room: RoomId;
@@ -41,9 +42,12 @@ type Props = {
 };
 
 const { room, left = 'page', leftLabel, runningHead } = Astro.props;
+/* D (PAMI_BINDING=endpaper): the home page shows the inside of the front board,
+   lined with a green endpaper, instead of the cloth outside. */
+const board = bindingPattern === 'endpaper' ? 'endpaper' : 'cloth';
 ---
 
-<div class="spread" data-left={left}>
+<div class="spread" data-left={left} data-board={board}>
   <div class="spread__bar">
     <EditorialNavigation layout="bar" current={room} />
   </div>
@@ -204,6 +208,82 @@ const { room, left = 'page', leftLabel, runningHead } = Astro.props;
 
   .spread[data-left='cover'] .spread__spine :global(.binding) {
     --fold: 7.5px;
+  }
+
+
+  /* ── D: the inside of the front board, lined with a green endpaper ──────
+     The home page's left side is the board's inside, not its outside: a sheet
+     of green paper pasted down on it, a little smaller than the board, so the
+     cloth turned in over the board's edges shows round it as a narrow band.
+     Under the paper, where those turn-ins end, a faint ridge. Towards the
+     spine the board ends at its own cloth-covered edge, then the joint: a gap
+     down to the first section's fold. */
+  .spread[data-board='endpaper'] {
+    --turnin: 8px;
+    --ridge: 15px;
+    --board-edge: 4.5px;
+    /* only a band of cloth shows: the lighter weave is plenty. A dyed cloth
+       sits a shade deeper than the dyed paper beside it. */
+    --cloth:
+      url('../../assets/cloth/mottle.svg') 0 0 / 1100px 1100px,
+      url('../../assets/cloth/bookcloth-green-1x.webp') 0 0 / var(--cloth-tile) var(--cloth-tile),
+      var(--green);
+  }
+
+  .spread[data-board='endpaper'] .spread__main::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    background: rgb(6 22 3 / 0.17);
+    pointer-events: none;
+  }
+
+  .spread[data-board='endpaper'][data-left='cover'] .spread__scroll {
+    position: relative;
+    z-index: 1;
+  }
+
+  .spread[data-board='endpaper'][data-left='cover'] .spread__sticky::before {
+    content: '';
+    position: absolute;
+    inset: var(--turnin) var(--turnin) 3px;
+    border-radius: 1.5px;
+    background:
+      /* the turn-ins' ends under the paper: a soft, broad rise, not a line */
+      linear-gradient(90deg, transparent calc(var(--ridge) - 4px), rgb(4 20 2 / 0.045) var(--ridge), transparent calc(var(--ridge) + 7px) calc(100% - var(--ridge) - 7px), rgb(232 244 208 / 0.035) calc(100% - var(--ridge)), transparent calc(100% - var(--ridge) + 4px)),
+      linear-gradient(180deg, transparent calc(var(--ridge) - 4px), rgb(4 20 2 / 0.04) var(--ridge), transparent calc(var(--ridge) + 7px) calc(100% - var(--ridge) - 7px), rgb(232 244 208 / 0.03) calc(100% - var(--ridge)), transparent calc(100% - var(--ridge) + 4px)),
+      /* soft daylight from the top left; nothing glossy */
+      radial-gradient(130% 80% at 8% 0%, rgb(255 255 236 / 0.05), transparent 70%),
+      url('../../assets/paper/endpaper-green.webp') 0 0 / 768px 768px,
+      var(--green);
+    /* the paper's cut edge and its thickness on the cloth: a hairline, no more */
+    box-shadow:
+      inset 0.5px 0.5px 0 rgb(214 236 180 / 0.16),
+      0 0 0 0.5px rgb(18 46 10 / 0.5),
+      0.5px 0.9px 0.8px rgb(6 20 3 / 0.5),
+      0 0 4px rgb(6 20 3 / 0.2);
+    pointer-events: none;
+  }
+
+  /* The joint on phones: the board's edge and the gap; the first page reaches
+     up into it and rises out of the shadow (as on the open spread). */
+  @media (max-width: 63.99em) {
+    .spread[data-board='endpaper'][data-left='cover'] .spread__spine {
+      background: linear-gradient(180deg, rgb(226 240 200 / 0.12), rgb(8 26 4 / 0) 1.5px, rgb(8 26 4 / 0.2) 3px, rgb(8 26 4 / 0.48) var(--board-edge), rgb(5 16 2 / 0.8) var(--board-edge), rgb(5 16 2 / 0.66) 7.5px, transparent 7.5px);
+    }
+
+    .spread[data-board='endpaper'][data-left='cover'] .spread__right {
+      margin-top: -14.5px;
+      padding-top: 14.5px;
+      background:
+        linear-gradient(180deg, rgb(37 36 32 / 0.38), rgb(37 36 32 / 0.1) 7px, rgb(37 36 32 / 0.035) 20px, rgb(37 36 32 / 0) 44px),
+        var(--paper) var(--tex-grain);
+    }
+  }
+
+  .spread[data-board='endpaper'][data-left='cover'] .spread__spine :global(.binding) {
+    --fold: 0.5px;
   }
 
   /* A running head: same rule, same type, on every chapter's right page. */
@@ -427,6 +507,63 @@ const { room, left = 'page', leftLabel, runningHead } = Astro.props;
         rgb(255 255 250 / 0)
       );
       pointer-events: none;
+    }
+
+    /* ── D on the open spread ── */
+    .spread[data-board='endpaper'] {
+      --turnin: clamp(12px, 1.05vw, 17px);
+      --ridge: clamp(26px, 2.2vw, 34px);
+    }
+
+    /* The endpaper stops a band of cloth short of the board's edges; at the
+       foot it clears the desk margin too (the left side stays in view). */
+    .spread[data-board='endpaper'][data-left='cover'] .spread__sticky::before {
+      inset: var(--turnin) 3px calc(var(--gap) + var(--turnin)) var(--turnin);
+    }
+
+    /* The board lies flat: no curve down into the fold, only a little shade
+       on the cloth as the board's edge rounds off towards the joint. */
+    .spread[data-board='endpaper'][data-left='cover'] .spread__sticky::after {
+      width: 10px;
+      background: linear-gradient(270deg, rgb(8 26 4 / 0.2), rgb(8 26 4 / 0.06) 3px, rgb(8 26 4 / 0));
+    }
+
+    /* The joint: the board's cloth-covered edge (rounded, in shade on its far
+       side) and a dark gap down to the spine. The first page itself reaches
+       into the joint (below), so its grain and its curve run unbroken from
+       the crease. */
+    .spread[data-board='endpaper'][data-left='cover'] .spread__spine {
+      background: linear-gradient(90deg, rgb(226 240 200 / 0.1), rgb(8 26 4 / 0.05) 1.5px, rgb(8 26 4 / 0.3) 3.2px, rgb(8 26 4 / 0.55) var(--board-edge), rgb(5 16 2 / 0.84) var(--board-edge), rgb(5 16 2 / 0.7) 7.5px, transparent 7.5px);
+    }
+
+    .spread[data-board='endpaper'][data-left='cover'] .spread__spine::before,
+    .spread[data-board='endpaper'][data-left='cover'] .spread__spine::after {
+      content: none;
+    }
+
+    .spread[data-board='endpaper'][data-left='cover'] .spread__right {
+      --gutter-in: rgb(37 36 32 / 0.4);
+      margin-left: calc(7.5px - var(--spine));
+      padding-left: calc(var(--spine) - 7.5px);
+    }
+
+    .spread[data-board='endpaper'][data-left='cover'] .spread__spine :global(.binding) {
+      --fold: 0.5px;
+    }
+
+    /* The page is not quite flat: it lifts out of the gutter, lies open in the
+       middle, and turns down a little to the fore-edge. Light only, no 3D. */
+    .spread[data-board='endpaper'] .spread__right {
+      background:
+        linear-gradient(270deg, rgb(37 36 32 / 0.05), rgb(37 36 32 / 0.018) 26px, rgb(37 36 32 / 0) 90px),
+        linear-gradient(90deg, rgb(255 255 250 / 0) 18%, rgb(255 255 250 / 0.05) 45%, rgb(255 255 250 / 0) 75%),
+        var(--paper) var(--tex-grain);
+    }
+
+    .spread[data-board='endpaper'][data-left='page'] .spread__sticky {
+      background:
+        linear-gradient(90deg, rgb(37 36 32 / 0.045), rgb(37 36 32 / 0.015) 24px, rgb(37 36 32 / 0) 80px),
+        var(--desk) var(--tex-grain);
     }
   }
 </style>

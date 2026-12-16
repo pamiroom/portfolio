@@ -239,7 +239,8 @@ import myWork from '../assets/works/my-work.png';
 - 紙の質感: `src/assets/paper/grain.svg`（SVG フィルターで作ったオリジナル素材）
 - 表紙のクロス（布）: `src/assets/cloth/bookcloth-green.webp`。写真から起こした麻のブッククロス「Fabric 030」（ambientCG、CC0 1.0: 商用利用・加工可、クレジット不要）のカラーマップを、`tools/textures/bookcloth.py` で Pami のグリーン（平均 `--green`）に染め直した継ぎ目のないタイルです。作り直すときは `python3 tools/textures/bookcloth.py`（numpy・Pillow・cwebp が必要。元画像は SHA-256 を確認してダウンロードします）。色ムラ（`mottle.svg`）と縁の擦れ（`wear.svg`）を重ねています。Created using Fabric 030 from ambientCG.com, licensed under CC0 1.0 Universal
 - 本の構造: `src/components/journal/JournalSpread.astro`。机の上に置いたクロス装の本（角の丸み・ボードの縁・机への影）に、ひと回り小さい紙の束（小口の紙の重なり）が載っています
-- 綴じ: `src/components/journal/Binding.astro`。くすんだ黄色の木綿糸 1 本で縫った 3 種類の綴じ方（`coptic` コプティック／`blanket` ブランケットステッチ／`kagari` 糸かがり）を描けます。既定は `blanket`。ビルド時に `PAMI_BINDING=coptic npm run build` のように切り替えられます。糸の撚りは CSS、輪や結び目は固定サイズの SVG、毛羽は `src/assets/binding/fibre.svg`
+- 綴じ: `src/components/journal/Binding.astro`。くすんだ黄色の木綿糸 1 本で縫った 4 案（`coptic` コプティック／`blanket` ブランケットステッチ／`kagari` 糸かがり／`endpaper` D 案: 緑の見返し＋手縫い）を描けます（選択は `src/lib/binding.ts`）。既定は `blanket`。ビルド時に `PAMI_BINDING=coptic npm run build` のように切り替えられます。糸の撚りは CSS、輪や結び目は固定サイズの SVG、毛羽は `src/assets/binding/fibre.svg`
+- D 案（`PAMI_BINDING=endpaper`）: トップの左ページを表紙の内側として描きます。表紙板に緑の見返し紙を貼り、布はその周りの折り返し（チリ）だけに見えます。表紙板は背側の縁をブランケットステッチでかがり、その輪から第 1 折の折り目へ糸が渡ります。本文の折り目（About など）は往復の並縫いで、両端を中央の糸に結んでいます。糸はたるみのある曲線（伸縮する SVG、線幅と撚りのピッチは一定）です。見返し紙: `src/assets/paper/endpaper-green.webp`。写真から起こした紙「Paper 006」（ambientCG、CC0 1.0）を `tools/textures/endpaper.py` で Pami のグリーンに染め直したタイルです。Created using Paper 006 from ambientCG.com, licensed under CC0 1.0 Universal
 - 紙もの（テープ・罫線紙・方眼紙・マウント）の共通クラス: `src/styles/global.css` の `.tape` / `.ruled` / `.graph` / `.mount`
 - 章ごとのタブの色（Works 緑・About 黄・Events 青）は `EditorialNavigation.astro`。ブラウザのテーマ色は `BaseLayout.astro` の `THEME_COLOR`
 - Pami の手描きイラスト（`src/assets/material/`）とピクセルの星は `Doodle` コンポーネントで配置します
