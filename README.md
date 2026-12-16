@@ -3,7 +3,7 @@
 Pami のポートフォリオサイト。Astro による静的サイトで、**イベント情報だけ microCMS** から取得します。
 Works・プロフィールはリポジトリ内のファイルで管理します。
 
-サイト全体が 1 冊の「クリエイティブ・ジャーナル」です。PC では開いた本のように、左ページ（トップでは緑のクロス装の表紙）が画面に留まり、ステッチの綴じ目をはさんだ右ページがふつうにスクロールします。タブレット・スマートフォンでは 1 カラムの ZINE になり、上部に細いナビゲーションバーが付きます。
+サイト全体が 1 冊の「クリエイティブ・ジャーナル」です。PC では開いた本のように、左ページ（トップでは緑のクロス装の表紙）が画面に留まり、黄色い糸で手縫いした綴じ目をはさんだ右ページがふつうにスクロールします。タブレット・スマートフォンでは 1 カラムの ZINE になり、上部に細いナビゲーションバーが付きます。
 
 - `/` — 表紙と、代表作品のプレート、全作品のアーカイブ（種類で絞り込み）、About / Events への導線
 - `/about` — ポートレートと日英プロフィール、連絡先、活動履歴（罫線ノート）
@@ -236,7 +236,9 @@ import myWork from '../assets/works/my-work.png';
 - 色・文字サイズ・余白・紙の影・アニメーション時間: `src/styles/tokens.css`（デザイントークン）
 - 書体の役割: `tokens.css` の `--font-serif`（欧文セリフ: Newsreader）、`--font-mincho`（明朝: Zen Old Mincho）、`--font-sans`（ゴシック: システム）、`--font-mono`（キャプション: IBM Plex Mono）、`--font-hand`（手書きの注記: Nanum Pen Script）
 - Web フォントは `astro.config.mjs` の `fonts`（Astro Fonts API）でビルド時に取得してセルフホストします（すべて SIL Open Font License）。明朝は Google の unicode-range 分割で、ページで使う文字の分だけが読み込まれます。ウェイトを増やすと各ページの HTML が大きくなるので注意してください
-- 紙・布の質感: `src/assets/paper/grain.svg`, `cloth.svg`（SVG フィルターで作ったオリジナル素材）
+- 紙の質感: `src/assets/paper/grain.svg`（SVG フィルターで作ったオリジナル素材）
+- 表紙のクロス（布）: `src/assets/cloth/cloth-green.webp`。写真ではなく `tools/textures/cloth.py` が縦糸・横糸を 1 本ずつ計算して作るオリジナルの織物テクスチャで、継ぎ目なく繰り返せます。色ムラ（`mottle.svg`）と縁の擦れ（`wear.svg`）を重ねています。作り直すときは `python3 tools/textures/cloth.py`（numpy・Pillow・cwebp が必要）。平均色は `--green` に合わせて出力されます
+- 綴じ目: `src/components/journal/Binding.astro`。表紙側と紙側に開けた穴を、2 本取りの黄色い木綿糸でかがった手縫いのステッチです。糸は `src/assets/binding/stitch.svg`。穴の位置・傾き・長さは同ファイルの `STITCHES` で手縫いらしく少しずつずらしています
 - 紙もの（テープ・罫線紙・方眼紙・マウント）の共通クラス: `src/styles/global.css` の `.tape` / `.ruled` / `.graph` / `.mount`
 - 章ごとのタブの色（Works 緑・About 黄・Events 青）は `EditorialNavigation.astro`。ブラウザのテーマ色は `BaseLayout.astro` の `THEME_COLOR`
 - Pami の手描きイラスト（`src/assets/material/`）とピクセルの星は `Doodle` コンポーネントで配置します
@@ -247,9 +249,9 @@ import myWork from '../assets/works/my-work.png';
 
 ```
 src/
-  assets/            画像（works / profile / events のモック）、material（Pami の手描き）、paper（紙・布の質感）
+  assets/            画像（works / profile / events のモック）、material（Pami の手描き）、paper（紙の質感）、cloth（表紙の布）、binding（綴じ糸）
   components/
-    journal/         JournalSpread（左ページ＋綴じ目＋右ページ）, EditorialNavigation（タブ / モバイルバー）,
+    journal/         JournalSpread（左ページ＋綴じ目＋右ページ）, Binding（手縫いの綴じ目）, EditorialNavigation（タブ / モバイルバー）,
                      Colophon（奥付）, Doodle（手描き・ピクセルの装飾）, Phrased（和文の文節改行）
     home/            JournalCover（表紙）, FeaturedPlate, WorkArchive（絞り込み付きアーカイブ）, HomeNotes
     works/           WorkArt（作品の種類ごとの台紙表現。トップと作品ページで共有）

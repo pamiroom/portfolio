@@ -1,0 +1,173 @@
+---
+/**
+ * The binding: the pages are sewn to the cover by hand with yellow cotton
+ * thread, in a row of whip stitches across the seam.
+ *
+ * Each stitch is one hole on the cover side (cloth, or the left page) and one
+ * on the page side; the thread shows on top between them and goes round the
+ * back to the next pair, so on this side the stitches stand in a slanted row.
+ * Spacing, slant and length all vary a little, as they do by hand. The thread
+ * is tied off at one stitch: a knot and two short, frayed ends.
+ *
+ * Desktop: the seam runs down the fold and the stitches stay with the left page
+ * (sticky, one screen tall), so they never slide. Phones / tablets: the seam is
+ * across the page under the cover, and the same stitches stand upright.
+ *
+ * Purely decorative (aria-hidden). CSS plus original SVG artwork.
+ */
+
+type Props = {
+  /** What the stitches go into on the cover side. */
+  cover: 'cloth' | 'paper';
+};
+
+const { cover } = Astro.props;
+
+/** at: % along the seam · turn: slant (deg) · len: hole to hole (px) · shift: a hand's sideways error (px) */
+const STITCHES = [
+  { at: 4.8, turn: -9, len: 34, shift: 0.4 },
+  { at: 14.1, turn: -11, len: 36, shift: -0.6 },
+  { at: 23.2, turn: -8, len: 33, shift: 0.2 },
+  { at: 32.6, turn: -12, len: 35, shift: 0.8 },
+  { at: 41.7, turn: -9.5, len: 37, shift: -0.3 },
+  { at: 51.1, turn: -10, len: 34, shift: 0.5 },
+  { at: 60.2, turn: -7.5, len: 35, shift: -0.2 },
+  { at: 69.8, turn: -11.5, len: 33, shift: 0.6 },
+  { at: 78.9, turn: -9, len: 36, shift: -0.5 },
+  { at: 88.3, turn: -10.5, len: 34, shift: 0.3 },
+  { at: 96.4, turn: -8.5, len: 35, shift: 0 },
+];
+const KNOT = 6;
+---
+
+<div class="binding" data-cover={cover} aria-hidden="true">
+  {
+    STITCHES.map((stitch, index) => (
+      <span class="stitch" style={`--at:${stitch.at}%;--turn:${stitch.turn}deg;--len:${stitch.len}px;--shift:${stitch.shift}px`}>
+        <span class="stitch__hole stitch__hole--cover" />
+        <span class="stitch__hole stitch__hole--page" />
+        <span class="stitch__thread" />
+        {index === KNOT && (
+          <svg class="stitch__knot" viewBox="-4 -8 20 16" width="20" height="16">
+            <g fill="none" stroke-linecap="round" stroke-linejoin="round">
+              <g stroke="#a3a233" stroke-width="3.4">
+                <path d="M-.4 .2c.4-1.6 2.4-1.9 3-.5.5 1.2-.5 2.3-1.8 2.1" />
+                <path d="M2.2 1c2.2.9 4 2.1 6 3.1 1.2.6 2.3.9 3.4.8" />
+                <path d="M2 -.6c1.1-1.2 2.3-2.4 3.7-3.2" />
+              </g>
+              <g stroke="#dfe25f" stroke-width="2.5">
+                <path d="M-.4 .2c.4-1.6 2.4-1.9 3-.5.5 1.2-.5 2.3-1.8 2.1" />
+                <path d="M2.2 1c2.2.9 4 2.1 6 3.1 1.2.6 2.3.9 3.4.8" />
+                <path d="M2 -.6c1.1-1.2 2.3-2.4 3.7-3.2" />
+              </g>
+              <g stroke="#f2f3b2" stroke-width=".6" opacity=".75">
+                <path d="M.2 -.7c.7-.9 1.8-.9 2.1 0" />
+                <path d="M2.6 .4c2 .8 3.7 1.9 5.5 2.8" />
+              </g>
+              <g stroke="#d3d556" stroke-width=".4">
+                <path d="M11.6 4.9l1.9.3M11.6 4.9l1.6 1.2M11.6 4.9l1.8-.6" />
+                <path d="M5.7 -3.8l1.2-1M5.7 -3.8l1.5-.3M5.7 -3.8l.6-1.3" />
+              </g>
+            </g>
+          </svg>
+        )}
+      </span>
+    ))
+  }
+</div>
+
+<style>
+  .binding {
+    --fold: 50%;
+    --thread: 4.6px;
+    --hole: 6px;
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+  }
+
+  /* ── Seam across the page (phones / tablets): stitches stand upright ── */
+  .stitch {
+    --l: calc(var(--len) * 0.78);
+    position: absolute;
+    left: calc(var(--at) - var(--l) / 2);
+    top: calc(var(--fold) - var(--thread) / 2 + var(--shift));
+    width: var(--l);
+    height: var(--thread);
+    rotate: calc(var(--turn) + 90deg);
+  }
+
+  /* A narrow seam takes half as many stitches (the tied one among them). */
+  .stitch:nth-child(even) {
+    display: none;
+  }
+
+  .stitch__hole {
+    position: absolute;
+    top: 50%;
+    width: var(--hole);
+    height: var(--hole);
+    margin: calc(var(--hole) / -2) 0 0 calc(var(--hole) / -2);
+    border-radius: 50% 46% 52% 48%;
+    /* punched through paper: a dark hole, a touch of shade round it */
+    background: radial-gradient(closest-side, rgb(38 33 24 / 0.85) 0 26%, rgb(41 36 27 / 0.32) 52%, rgb(41 36 27 / 0.08) 80%, transparent);
+  }
+
+  .stitch__hole--cover {
+    left: 0;
+  }
+
+  .stitch__hole--page {
+    left: 100%;
+  }
+
+  /* Through cloth: the weave parts round the hole, a few fibres pushed up pale. */
+  .binding[data-cover='cloth'] .stitch__hole--cover {
+    width: calc(var(--hole) + 2px);
+    height: calc(var(--hole) + 2px);
+    margin: calc(var(--hole) / -2 - 1px) 0 0 calc(var(--hole) / -2 - 1px);
+    background:
+      radial-gradient(closest-side, rgb(8 20 4 / 0.92) 0 24%, rgb(8 24 4 / 0.5) 44%, rgb(206 224 176 / 0.22) 62%, rgb(206 224 176 / 0.08) 80%, transparent);
+  }
+
+  /* Doubled thread, drawn hole to hole; it presses on the page and casts a
+     short shadow, a little longer where it rides over the edge of the cover. */
+  .stitch__thread {
+    position: absolute;
+    inset: calc(var(--thread) * -0.2) 0;
+    background: url('../../assets/binding/stitch.svg') 0 0 / 100% 100% no-repeat;
+    filter: drop-shadow(0 0 0.25px rgb(242 244 175 / 0.45)) drop-shadow(0.3px 0.6px 0.35px rgb(30 28 10 / 0.42));
+  }
+
+  .stitch__knot {
+    position: absolute;
+    left: calc(100% - 4px);
+    top: calc(50% - 8px);
+    overflow: visible;
+    filter: drop-shadow(0.5px 0.9px 0.5px rgb(30 28 10 / 0.45));
+  }
+
+  /* ── Down the fold (desktop): stitches lie across it ── */
+  @media (min-width: 64em) {
+    .binding {
+      --thread: 5.6px;
+      --hole: 7px;
+      position: sticky;
+      top: 0;
+      inset: auto;
+      height: 100vh;
+      height: 100dvh;
+    }
+
+    .stitch {
+      --l: var(--len);
+      left: calc(var(--fold) - var(--len) / 2 + var(--shift));
+      top: calc(var(--at) - var(--thread) / 2);
+      rotate: var(--turn);
+    }
+
+    .stitch:nth-child(even) {
+      display: block;
+    }
+  }
+</style>

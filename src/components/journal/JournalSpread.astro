@@ -17,6 +17,7 @@
  */
 import EditorialNavigation from './EditorialNavigation.astro';
 import Colophon from './Colophon.astro';
+import Binding from './Binding.astro';
 import type { RoomId } from '../../config/site';
 
 type Props = {
@@ -54,7 +55,7 @@ const { room, left = 'page', leftLabel, runningHead } = Astro.props;
     </header>
 
     <div class="spread__spine" aria-hidden="true">
-      <span class="spread__thread"></span>
+      <Binding cover={left === 'cover' ? 'cloth' : 'paper'} />
     </div>
 
     <div class="spread__right">
@@ -75,6 +76,7 @@ const { room, left = 'page', leftLabel, runningHead } = Astro.props;
 <style>
   /* ── Single column (phone / tablet) ─────────────────────── */
   .spread {
+    --board-gap: clamp(10px, 0.85vw, 16px);
     position: relative;
   }
 
@@ -98,7 +100,9 @@ const { room, left = 'page', leftLabel, runningHead } = Astro.props;
   }
 
   .spread[data-left='cover'] .spread__left {
-    background: var(--green) var(--tex-cloth);
+    background:
+      radial-gradient(130% 80% at 0% 0%, rgb(255 255 235 / 0.05), transparent 70%),
+      var(--cloth);
     color: var(--on-green);
   }
 
@@ -106,29 +110,33 @@ const { room, left = 'page', leftLabel, runningHead } = Astro.props;
     position: relative;
   }
 
-  /* The spine becomes a seam across the page, sewn in cobalt thread. */
+  /* The spine becomes a seam across the page: the fold, sewn with yellow thread. */
   .spread__spine {
     position: relative;
-    height: 18px;
-    background: var(--paper) var(--tex-grain);
-    box-shadow: inset 0 8px 10px -8px rgb(37 36 32 / 0.28);
+    z-index: 1;
+    height: 22px;
+    /* paper on both sides of a fold, darkest in the crease */
+    background:
+      linear-gradient(180deg, rgb(37 36 32 / 0.1), rgb(37 36 32 / 0.2) 9.5px, rgb(37 36 32 / 0.3) 9.5px 10px, rgb(255 255 250 / 0.35) 10px 10.6px, rgb(37 36 32 / 0.16) 10.6px, rgb(37 36 32 / 0.06)),
+      var(--paper) var(--tex-grain);
   }
 
-  .spread__thread {
-    position: absolute;
-    inset: 8px 0 auto;
-    height: 1.5px;
-    background: repeating-linear-gradient(90deg, var(--cobalt) 0 9px, transparent 9px 16px);
-    opacity: 0.85;
+  .spread__spine :global(.binding) {
+    --fold: 10.3px;
   }
 
+  /* Under the cover: the cloth runs down into the fold and the first sheet of
+     paper comes out of it, its folded edge catching the light. */
   .spread[data-left='cover'] .spread__spine {
-    background: var(--green-deep) var(--tex-cloth);
-    box-shadow: inset 0 -6px 8px -6px rgb(0 0 0 / 0.35);
+    background:
+      linear-gradient(180deg, rgb(10 28 5 / 0.22), rgb(10 28 5 / 0.5) 6.5px, transparent 6.5px),
+      linear-gradient(180deg, transparent 6.5px, rgb(250 248 241 / 0.5) 6.5px 7.3px, rgb(37 36 32 / 0.26) 8px, rgb(37 36 32 / 0.14) 13px, rgb(37 36 32 / 0.05)),
+      linear-gradient(180deg, transparent 6.5px, var(--paper) 6.5px) 0 0 / 100% 100% no-repeat,
+      var(--cloth);
   }
 
-  .spread[data-left='cover'] .spread__thread {
-    background: repeating-linear-gradient(90deg, var(--yellow) 0 9px, transparent 9px 16px);
+  .spread[data-left='cover'] .spread__spine :global(.binding) {
+    --fold: 7.5px;
   }
 
   .spread__right {
@@ -177,19 +185,86 @@ const { room, left = 'page', leftLabel, runningHead } = Astro.props;
       --page-pad-x: clamp(76px, 5.5vw, 104px);
     }
 
-    /* The left page also sinks into the fold. */
+    /* The left page curves down into the fold: quickly at the end, gently before. */
     .spread__left::after {
       content: '';
       position: absolute;
       inset: 0 0 0 auto;
-      width: 64px;
-      background: linear-gradient(270deg, rgb(37 36 32 / 0.1), rgb(37 36 32 / 0));
+      width: 80px;
+      background: linear-gradient(
+        270deg,
+        rgb(37 36 32 / 0.11),
+        rgb(37 36 32 / 0.07) 12px,
+        rgb(37 36 32 / 0.035) 34px,
+        rgb(37 36 32 / 0)
+      );
       pointer-events: none;
     }
 
+    /* ── The cover board ──
+       The cloth-covered board lies on the desk; a strip of desk shows beyond its
+       outer edge. The board is the sticky panel, so it never scrolls away. */
+    .spread[data-left='cover'] .spread__left {
+      background: var(--desk) var(--tex-grain);
+    }
+
     .spread[data-left='cover'] .spread__left::after {
-      width: 28px;
-      background: linear-gradient(270deg, rgb(0 0 0 / 0.22), rgb(0 0 0 / 0));
+      content: none;
+    }
+
+    .spread[data-left='cover'] .spread__sticky {
+      margin-left: var(--board-gap);
+      background:
+        /* daylight from the upper left, a little less towards the foot */
+        radial-gradient(130% 80% at 0% 0%, rgb(255 255 235 / 0.05), transparent 70%),
+        linear-gradient(180deg, transparent 55%, rgb(8 26 4 / 0.08)),
+        var(--cloth);
+      color: var(--on-green);
+      /* the outer edge: cloth rolled over the board (a lit rim), the edge itself,
+         and the board sitting on the desk (a tight contact shadow, then ambient) */
+      box-shadow:
+        inset 4px 0 5px -3px rgb(226 242 200 / 0.12),
+        -1px 0 0 rgb(46 96 34),
+        -3px 0 0 rgb(27 60 19),
+        -3.5px 0.5px 1.5px rgb(10 18 6 / 0.5),
+        -6px 3px 10px -4px rgb(30 28 20 / 0.26);
+    }
+
+    /* Where hands hold the book, the cloth along the edge has rubbed pale. */
+    .spread[data-left='cover'] .spread__sticky::before {
+      content: '';
+      position: absolute;
+      inset: 0 auto 0 0;
+      width: 10px;
+      background: linear-gradient(90deg, rgb(210 224 186 / 0.55), rgb(210 224 186 / 0.12));
+      mask-image: url('../../assets/cloth/wear.svg');
+      mask-size: 240px 240px;
+      pointer-events: none;
+      z-index: 1;
+    }
+
+    /* Towards the spine the cloth bends: a joint creased into it where the board
+       ends, then the cloth turning down into the fold, darkening as it goes. */
+    .spread[data-left='cover'] .spread__sticky::after {
+      content: '';
+      position: absolute;
+      inset: 0 0 0 auto;
+      width: 96px;
+      background: linear-gradient(
+        270deg,
+        rgb(8 26 4 / 0.5),
+        rgb(8 26 4 / 0.38) 3px,
+        rgb(8 26 4 / 0.26) 8px,
+        rgb(8 26 4 / 0.17) 14px,
+        rgb(8 26 4 / 0.12) 21px,
+        rgb(8 26 4 / 0.17) 24px,
+        rgb(226 240 196 / 0.04) 26.5px,
+        rgb(8 26 4 / 0.06) 30px,
+        rgb(8 26 4 / 0.035) 48px,
+        rgb(8 26 4 / 0.015) 70px,
+        rgb(8 26 4 / 0)
+      );
+      pointer-events: none;
     }
 
     .spread__sticky {
@@ -211,6 +286,8 @@ const { room, left = 'page', leftLabel, runningHead } = Astro.props;
     }
 
     .spread[data-left='cover'] .spread__scroll {
+      position: relative;
+      z-index: 2;
       scrollbar-color: rgb(250 248 241 / 0.35) transparent;
     }
 
@@ -218,48 +295,58 @@ const { room, left = 'page', leftLabel, runningHead } = Astro.props;
       min-height: 100%;
     }
 
-    /* The spine: a strip of cloth (cover) or the fold between two pages, where
-       the paper dips into shadow and the thread shows at each sewing station. */
+    /* The fold between two pages: both sheets dip into shadow and meet in a
+       crease, where the holes are punched and the thread runs. */
     .spread__spine {
       height: auto;
       background:
-        linear-gradient(90deg, rgb(37 36 32 / 0.13), rgb(37 36 32 / 0.2) 50%, rgb(37 36 32 / 0.11)),
-        linear-gradient(90deg, var(--desk) 50%, var(--paper) 50%);
-      box-shadow: none;
-      z-index: 1;
+        linear-gradient(90deg, rgb(37 36 32 / 0.11), rgb(37 36 32 / 0.15) 5px, rgb(37 36 32 / 0.2) 10.2px, rgb(37 36 32 / 0.25) 11px, rgb(37 36 32 / 0.19) 11.8px, rgb(37 36 32 / 0.15) 17px, rgb(37 36 32 / 0.13)),
+        var(--tex-grain),
+        linear-gradient(90deg, var(--desk), var(--paper)) 0 0 / 100% 100% no-repeat;
     }
 
+    .spread__spine :global(.binding) {
+      --fold: 11px;
+    }
+
+    /* Under the cover: the cloth goes down into the fold, the first sheet comes
+       up out of it (its folded edge catching a line of light), and the sewing
+       runs through the sheet just past that edge. */
     .spread[data-left='cover'] .spread__spine {
       background:
-        linear-gradient(90deg, rgb(0 0 0 / 0.28), rgb(0 0 0 / 0) 30%, rgb(0 0 0 / 0) 70%, rgb(0 0 0 / 0.18)),
-        var(--green-deep) var(--tex-cloth);
-      box-shadow: none;
+        linear-gradient(90deg, rgb(8 26 4 / 0.55), rgb(8 26 4 / 0.66) 7px, transparent 7px),
+        /* the first sheet comes up out of the fold: its edge catches a little light */
+        linear-gradient(90deg, transparent 7px, rgb(250 248 241 / 0.5) 7px 7.8px, rgb(37 36 32 / 0.3) 8.6px, rgb(37 36 32 / 0.25) 12px, rgb(37 36 32 / 0.2)),
+        var(--tex-grain),
+        linear-gradient(90deg, transparent 7px, var(--paper) 7px) 0 0 / 100% 100% no-repeat,
+        var(--cloth);
     }
 
-    .spread__thread {
-      --station: var(--cobalt);
-      inset: 0 auto 0 50%;
-      width: 2px;
-      height: auto;
-      translate: -50% 0;
-      opacity: 1;
-      /* saddle stitch: a run of thread at each station, a hole either end */
-      background:
-        repeating-linear-gradient(180deg, transparent 0 84px, var(--station) 84px 120px, transparent 120px 180px),
-        repeating-linear-gradient(180deg, transparent 0 82px, rgb(37 36 32 / 0.55) 82px 84px, transparent 84px 120px, rgb(37 36 32 / 0.55) 120px 122px, transparent 122px 180px);
+    .spread[data-left='cover'] .spread__spine :global(.binding) {
+      --fold: 7.5px;
     }
 
-    .spread[data-left='cover'] .spread__thread {
-      --station: var(--yellow);
+    .spread[data-left='cover'] .spread__right {
+      --gutter-in: rgb(37 36 32 / 0.2);
     }
 
-    /* The page curves into the gutter: a soft shadow along its inner edge. */
+    /* The page rises out of the gutter: steeply in shadow, then a soft turn
+       towards the light before it lies flat. */
     .spread__right::before {
       content: '';
       position: absolute;
       inset: 0 auto 0 0;
-      width: 56px;
-      background: linear-gradient(90deg, rgb(37 36 32 / 0.09), rgb(37 36 32 / 0));
+      width: 110px;
+      background: linear-gradient(
+        90deg,
+        var(--gutter-in, rgb(37 36 32 / 0.13)),
+        rgb(37 36 32 / 0.08) 8px,
+        rgb(37 36 32 / 0.06) 22px,
+        rgb(37 36 32 / 0.02) 34px,
+        rgb(255 255 250 / 0.05) 44px,
+        rgb(255 255 250 / 0.02) 70px,
+        rgb(255 255 250 / 0)
+      );
       pointer-events: none;
     }
   }

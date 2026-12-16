@@ -75,7 +75,21 @@
 
   /* ── Paper objects ─────────────────────────────────────── */
   --tex-grain: url('../assets/paper/grain.svg');
-  --tex-cloth: url('../assets/paper/cloth.svg');
+  /* Book cloth (the cover): a woven tile (tools/textures/cloth.py) under a
+     slower, uneven dye whose period never lines up with the weave's.
+     Use as a whole background: `background: var(--cloth);` */
+  --cloth-weave: url('../assets/cloth/cloth-green.webp');
+  --cloth:
+    url('../assets/cloth/mottle.svg') 0 0 / 1100px 1100px,
+    var(--cloth-weave) 0 0 / 384px 384px,
+    var(--green);
+  /* A stuck-down sticker or label on the cloth: its edge, the contact shadow, a
+     little ambient shade. Tinted green: a shadow on green cloth is dark green. */
+  --stuck:
+    0 0 0 0.5px rgb(16 40 10 / 0.16),
+    0.4px 0.9px 0 rgb(16 40 10 / 0.38),
+    0 1.5px 2.5px rgb(10 30 5 / 0.32),
+    1px 6px 12px -7px rgb(10 30 5 / 0.5);
   /* Things pasted on paper cast a short, soft shadow; nothing floats far above it. */
   --lift-0: 0 1px 1px rgb(37 36 32 / 0.06), 0 2px 6px -3px rgb(37 36 32 / 0.18);
   --lift-1: 0 1px 1px rgb(37 36 32 / 0.07), 0 10px 18px -12px rgb(37 36 32 / 0.38);
