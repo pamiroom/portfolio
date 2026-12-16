@@ -20,6 +20,9 @@ What it does
     seen whole. Two files, picked by the browser with image-set():
 Output: src/assets/cloth/bookcloth-green.webp     (896 px, high-density screens)
         src/assets/cloth/bookcloth-green-1x.webp  (768 px, 1x screens)
+        src/assets/cloth/bookcloth-deep.webp      (768 px, design D: the deeper
+            green #254B23 of the cloth round the endpaper; only a band of it
+            shows, so a lighter encode)
 """
 
 import hashlib
@@ -38,7 +41,12 @@ COLOR = 'Fabric030_2K-JPG_Color.jpg'
 COLOR_SHA256 = '7aa2ae8d953523c1e7489b4fa7ffd3cfda8f463738db4ddebbbaf126a1ee351a'
 GREEN = np.array([52, 115, 36]) / 255.0  # --green #347324
 CONTRAST = 1.0  # how much of the photo's light/dark is kept
-TILES = (('bookcloth-green.webp', 896, 50), ('bookcloth-green-1x.webp', 768, 55))
+DEEP = np.array([37, 75, 35]) / 255.0  # design D's cloth, #254B23
+TILES = (
+    ('bookcloth-green.webp', 896, 50, GREEN),
+    ('bookcloth-green-1x.webp', 768, 55, GREEN),
+    ('bookcloth-deep.webp', 768, 42, DEEP),
+)
 
 dest_dir = Path(__file__).resolve().parents[2] / 'src' / 'assets' / 'cloth'
 if not shutil.which('cwebp'):
@@ -65,20 +73,23 @@ with tempfile.TemporaryDirectory() as tmp:
     lum = lum / np.real(np.fft.ifft2(np.fft.fft2(lum) * blur))
 
     lum = 1 + (lum / lum.mean() - 1) * CONTRAST
-    rgb = lum[..., None] * GREEN
-    grey = rgb.mean(axis=2, keepdims=True)
-    lit = np.clip((lum - 1) * 1.5, 0, 1)[..., None]
-    rgb = rgb * (1 - 0.35 * lit) + (grey * 1.25 + 0.02) * 0.35 * lit
-    rgb = rgb / rgb.reshape(-1, 3).mean(axis=0) * GREEN
-    full = Image.fromarray(np.clip(rgb * 255, 0, 255).astype(np.uint8))
 
-    # Wrap-around resize: resize a 3x3 tiling and keep the middle, so edges match.
-    big = Image.new('RGB', (n * 3, n * 3))
-    for i in range(3):
-        for j in range(3):
-            big.paste(full, (i * n, j * n))
-    for name, size, quality in TILES:
-        tile = big.resize((size * 3, size * 3), Image.Resampling.LANCZOS).crop((size, size, size * 2, size * 2))
+    def dyed(green):
+        rgb = lum[..., None] * green
+        grey = rgb.mean(axis=2, keepdims=True)
+        lit = np.clip((lum - 1) * 1.5, 0, 1)[..., None]
+        rgb = rgb * (1 - 0.35 * lit) + (grey * 1.25 + 0.02) * 0.35 * lit
+        rgb = rgb / rgb.reshape(-1, 3).mean(axis=0) * green
+        full = Image.fromarray(np.clip(rgb * 255, 0, 255).astype(np.uint8))
+        # Wrap-around resize: resize a 3x3 tiling and keep the middle, so edges match.
+        big = Image.new('RGB', (n * 3, n * 3))
+        for i in range(3):
+            for k in range(3):
+                big.paste(full, (i * n, k * n))
+        return big
+
+    for name, size, quality, green in TILES:
+        tile = dyed(green).resize((size * 3, size * 3), Image.Resampling.LANCZOS).crop((size, size, size * 2, size * 2))
         tile.save(tmp / 'tile.png')
         subprocess.run(['cwebp', '-quiet', '-q', str(quality), '-m', '6', '-sharp_yuv', str(tmp / 'tile.png'), '-o', str(dest_dir / name)], check=True)
-        print(name, size, 'mean rgb', np.asarray(tile).reshape(-1, 3).mean(axis=0).round(1))
+        print(name, size, (dest_dir / name).stat().st_size, 'mean rgb', np.asarray(tile).reshape(-1, 3).mean(axis=0).round(1))
